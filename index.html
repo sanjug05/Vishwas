@@ -1,0 +1,3603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Vishwas — Trusted Local Commerce</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='9' fill='%231B2A4A'/%3E%3Ctext x='17' y='24' font-family='Arial' font-size='19' font-weight='800' fill='white' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Trust-first, hyperlocal social commerce for Bharat.">
+<style>
+/* ==========================================================================
+   0. DESIGN TOKENS
+   ========================================================================== */
+:root{
+  /* brand */
+  --ink:        #16233F;
+  --ink-2:      #2E3F63;
+  --ink-soft:   #5B6B8C;
+  --marigold:   #E08A2C;
+  --marigold-d: #B5661A;
+  --marigold-soft: #FBEBD4;
+  --jade:       #1F7A5C;
+  --jade-soft:  #E1F2EA;
+  --clay:       #C1442B;
+  --clay-soft:  #FBE7E2;
+
+  /* surfaces (light) */
+  --bg:         #FAF6EE;
+  --surface:    #FFFFFF;
+  --surface-2:  #F3EEE0;
+  --line:       #E4DCC9;
+  --text:       #1B2434;
+  --text-soft:  #5B6472;
+  --shadow:     0 1px 2px rgba(22,35,63,.06), 0 8px 24px -12px rgba(22,35,63,.18);
+
+  /* misc */
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-l: 22px;
+  --nav-h: 64px;
+  --topbar-h: 116px;
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+[data-theme="dark"]{
+  --bg:        #0E1424;
+  --surface:   #161E32;
+  --surface-2: #1D2740;
+  --line:      #2A3554;
+  --text:      #ECEEF5;
+  --text-soft: #9AA4C0;
+  --marigold-soft: #3A2B15;
+  --jade-soft: #143229;
+  --clay-soft: #391B16;
+  --shadow: 0 1px 2px rgba(0,0,0,.35), 0 12px 28px -14px rgba(0,0,0,.6);
+}
+
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  font-family:var(--font-ui);
+  background:var(--bg);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  transition:background .25s ease, color .25s ease;
+}
+button{ font-family:inherit; }
+img,svg{ display:block; }
+a{ color:inherit; }
+:focus-visible{ outline:2.5px solid var(--marigold); outline-offset:2px; border-radius:6px; }
+.visually-hidden{
+  position:absolute; width:1px; height:1px; overflow:hidden;
+  clip:rect(0 0 0 0); white-space:nowrap;
+}
+
+/* ==========================================================================
+   1. APP SHELL
+   ========================================================================== */
+#app{
+  max-width:1180px;
+  margin:0 auto;
+  min-height:100%;
+  padding-bottom:calc(var(--nav-h) + 18px);
+  position:relative;
+}
+
+/* ---- Topbar --------------------------------------------------------- */
+.topbar{
+  position:sticky; top:0; z-index:40;
+  background:var(--bg);
+  border-bottom:1px solid var(--line);
+  padding:12px 16px 10px;
+}
+.topbar-row{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+.brand{
+  display:flex; align-items:center; gap:9px;
+  font-weight:800; font-size:1.28rem; letter-spacing:-.02em; color:var(--ink);
+}
+[data-theme="dark"] .brand{ color:#fff; }
+.brand-mark{
+  width:34px; height:34px; border-radius:10px;
+  background:conic-gradient(from 220deg, var(--jade), var(--marigold) 55%, var(--jade));
+  display:flex; align-items:center; justify-content:center;
+  color:#fff; font-weight:800; font-size:1rem;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.35);
+}
+.brand small{
+  display:block; font-size:.62rem; font-weight:600; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--text-soft); margin-top:1px;
+}
+.topbar-actions{ display:flex; align-items:center; gap:8px; }
+.icon-btn{
+  width:38px; height:38px; border-radius:50%;
+  border:1px solid var(--line); background:var(--surface);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; color:var(--ink-2); transition:transform .15s ease, background .15s ease;
+}
+.icon-btn:hover{ background:var(--surface-2); }
+.icon-btn:active{ transform:scale(.92); }
+.icon-btn svg{ width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.8; }
+
+/* city selector */
+.city-wrap{ position:relative; }
+.city-btn{
+  display:flex; align-items:center; gap:6px;
+  border:1px solid var(--line); background:var(--surface);
+  border-radius:999px; padding:7px 12px 7px 10px;
+  font-size:.82rem; font-weight:700; color:var(--ink); cursor:pointer;
+}
+.city-btn svg{ width:14px; height:14px; stroke:var(--marigold); fill:none; stroke-width:2; }
+.city-btn .chev{ stroke:var(--text-soft); width:12px; height:12px; margin-left:2px; }
+.city-menu{
+  position:absolute; top:calc(100% + 8px); left:0; z-index:50;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m);
+  box-shadow:var(--shadow); width:236px; padding:6px; display:none;
+}
+.city-menu.open{ display:block; }
+.city-option{
+  display:flex; flex-direction:column; gap:1px; width:100%; text-align:left;
+  padding:9px 10px; border-radius:var(--radius-s); border:none; background:transparent;
+  cursor:pointer; color:var(--text);
+}
+.city-option:hover{ background:var(--surface-2); }
+.city-option.active{ background:var(--marigold-soft); }
+.city-option .cname{ font-weight:700; font-size:.86rem; }
+.city-option .ctag{ font-size:.7rem; color:var(--text-soft); }
+
+/* mode switch */
+.mode-switch{
+  display:flex; margin-top:12px; background:var(--surface-2); border-radius:999px;
+  padding:3px; position:relative; border:1px solid var(--line);
+}
+.mode-switch button{
+  flex:1; border:none; background:transparent; padding:9px 10px; border-radius:999px;
+  font-weight:700; font-size:.83rem; cursor:pointer; color:var(--text-soft);
+  position:relative; z-index:1; transition:color .2s ease;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+}
+.mode-switch button svg{ width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2; }
+.mode-switch button.active{ color:#fff; }
+.mode-thumb{
+  position:absolute; top:3px; bottom:3px; left:3px; width:calc(50% - 3px);
+  background:var(--ink); border-radius:999px; transition:transform .25s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 4px 10px -2px rgba(22,35,63,.4);
+}
+.mode-switch[data-mode="reseller"] .mode-thumb{ transform:translateX(100%); background:var(--marigold-d); }
+
+/* ---- Main scroll area ---- */
+main{ padding:16px; }
+.view{ display:none; animation:fadeIn .25s ease; }
+.view.active{ display:block; }
+@keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+
+/* ==========================================================================
+   2. TRUST STRIP
+   ========================================================================== */
+.trust-strip{
+  display:flex; gap:10px; overflow-x:auto; padding:2px 2px 4px; margin-bottom:16px;
+  scrollbar-width:none;
+}
+.trust-strip::-webkit-scrollbar{ display:none; }
+.trust-pill{
+  flex:0 0 auto; display:flex; align-items:center; gap:8px;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m);
+  padding:10px 14px; box-shadow:var(--shadow);
+}
+.trust-pill .tp-icon{
+  width:30px; height:30px; border-radius:50%; background:var(--jade-soft);
+  display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+}
+.trust-pill .tp-icon svg{ width:15px; height:15px; stroke:var(--jade); fill:none; stroke-width:2.2; }
+.trust-pill .tp-num{ font-weight:800; font-size:.92rem; line-height:1.1; }
+.trust-pill .tp-label{ font-size:.68rem; color:var(--text-soft); white-space:nowrap; }
+
+/* ==========================================================================
+   3. SECTION HEADERS / CATEGORY CHIPS
+   ========================================================================== */
+.section-head{
+  display:flex; align-items:baseline; justify-content:space-between; margin:22px 2px 12px;
+}
+.section-head h2{ font-size:1.05rem; margin:0; letter-spacing:-.01em; }
+.section-head .eyebrow{
+  display:block; font-size:.66rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--marigold-d); margin-bottom:3px;
+}
+[data-theme="dark"] .section-head .eyebrow{ color:var(--marigold); }
+.section-head .link-btn{
+  border:none; background:none; color:var(--ink-2); font-weight:700; font-size:.78rem; cursor:pointer;
+}
+
+.chip-row{ display:flex; gap:8px; overflow-x:auto; padding:2px 2px 8px; scrollbar-width:none; }
+.chip-row::-webkit-scrollbar{ display:none; }
+.chip{
+  flex:0 0 auto; display:flex; align-items:center; gap:6px;
+  border:1px solid var(--line); background:var(--surface); border-radius:999px;
+  padding:8px 14px 8px 10px; font-size:.82rem; font-weight:600; cursor:pointer; color:var(--text);
+  transition:background .15s ease, color .15s ease, border-color .15s ease;
+}
+.chip .chip-emoji{ font-size:1rem; }
+.chip.active{ background:var(--ink); border-color:var(--ink); color:#fff; }
+[data-theme="dark"] .chip.active{ background:var(--marigold); border-color:var(--marigold); color:#1B1300; }
+
+/* ==========================================================================
+   4. RESELLER EARNINGS WIDGET
+   ========================================================================== */
+.earn-card{
+  background:linear-gradient(135deg, var(--ink) 0%, #1F2F52 100%);
+  color:#fff; border-radius:var(--radius-l); padding:18px 18px 16px; margin-bottom:20px;
+  box-shadow:var(--shadow); position:relative; overflow:hidden;
+}
+.earn-card::after{
+  content:""; position:absolute; right:-40px; top:-40px; width:150px; height:150px;
+  border-radius:50%; background:radial-gradient(circle, rgba(224,138,44,.35), transparent 70%);
+}
+.earn-top{ display:flex; justify-content:space-between; align-items:flex-start; position:relative; z-index:1;}
+.earn-top .eyebrow{ color:#C9D2E8; font-size:.66rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase; }
+.earn-name{ font-weight:800; font-size:1rem; margin-top:2px; }
+.earn-level{
+  display:inline-flex; align-items:center; gap:5px; background:rgba(255,255,255,.12);
+  padding:4px 10px; border-radius:999px; font-size:.7rem; font-weight:700; margin-top:6px;
+}
+.earn-level svg{ width:12px; height:12px; stroke:var(--marigold); fill:var(--marigold); }
+.earn-grid{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:16px; position:relative; z-index:1;
+}
+.earn-stat{ background:rgba(255,255,255,.08); border-radius:var(--radius-s); padding:10px 8px; text-align:left; }
+.earn-stat .es-val{ font-size:1.02rem; font-weight:800; font-variant-numeric:tabular-nums; }
+.earn-stat .es-label{ font-size:.62rem; color:#C9D2E8; margin-top:2px; }
+.earn-cta{
+  margin-top:14px; width:100%; border:none; background:var(--marigold); color:#241500;
+  font-weight:800; padding:11px; border-radius:var(--radius-s); cursor:pointer; font-size:.85rem;
+  position:relative; z-index:1;
+}
+
+/* ==========================================================================
+   5. PRODUCT GRID + CARD
+   ========================================================================== */
+.product-grid{
+  display:grid; grid-template-columns:repeat(2,1fr); gap:12px;
+}
+.product-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m);
+  overflow:hidden; cursor:pointer; text-align:left; padding:0; box-shadow:var(--shadow);
+  display:flex; flex-direction:column; transition:transform .15s ease;
+}
+.product-card:active{ transform:scale(.98); }
+.pc-swatch{
+  aspect-ratio:1/1; display:flex; align-items:center; justify-content:center;
+  font-size:2.6rem; position:relative;
+}
+.pc-badge{
+  position:absolute; top:8px; left:8px; display:flex; align-items:center; gap:4px;
+  background:rgba(255,255,255,.92); color:var(--jade); font-size:.62rem; font-weight:800;
+  padding:3px 8px 3px 6px; border-radius:999px;
+}
+.pc-badge svg{ width:11px; height:11px; stroke:var(--jade); fill:none; stroke-width:2.6; }
+.pc-badge.badge-verified{ color:var(--jade); }
+.pc-badge.badge-verified svg{ stroke:var(--jade); }
+.pc-badge.badge-pending{ color:var(--marigold-d); }
+.pc-badge.badge-pending svg{ stroke:var(--marigold-d); }
+.pc-badge.badge-restricted{ color:var(--clay); }
+.pc-badge.badge-restricted svg{ stroke:var(--clay); }
+.pc-badge.badge-new{ color:var(--ink-soft); }
+.pc-badge.badge-new svg{ stroke:var(--ink-soft); }
+.pc-city{
+  position:absolute; bottom:8px; right:8px; background:rgba(22,35,63,.72); color:#fff;
+  font-size:.6rem; font-weight:700; padding:3px 8px; border-radius:999px;
+}
+.pc-body{ padding:10px 11px 12px; display:flex; flex-direction:column; gap:4px; flex:1; }
+.pc-title{ font-size:.83rem; font-weight:700; line-height:1.25; min-height:2.1em; }
+.pc-seller{ font-size:.68rem; color:var(--text-soft); display:flex; align-items:center; gap:4px; }
+.pc-seller svg{ width:10px; height:10px; stroke:var(--jade); fill:none; stroke-width:2.6; flex:0 0 auto; }
+.pc-price-row{ display:flex; align-items:baseline; gap:6px; margin-top:2px; }
+.pc-price{ font-weight:800; font-size:.95rem; }
+.pc-mrp{ font-size:.72rem; color:var(--text-soft); text-decoration:line-through; }
+.pc-disc{ font-size:.68rem; color:var(--jade); font-weight:700; }
+.pc-margin{
+  margin-top:5px; font-size:.68rem; font-weight:700; color:var(--marigold-d);
+  background:var(--marigold-soft); border-radius:6px; padding:4px 7px; display:inline-block;
+}
+.pc-rating{ display:flex; align-items:center; gap:3px; font-size:.7rem; color:var(--text-soft); margin-top:2px;}
+.pc-rating svg{ width:11px; height:11px; fill:var(--marigold); stroke:none; }
+
+/* swatch color variants (fabric/category inspired) */
+.sw-1{ background:linear-gradient(160deg,#F7D9B0,#E08A2C); }
+.sw-2{ background:linear-gradient(160deg,#CFE7DC,#1F7A5C); }
+.sw-3{ background:linear-gradient(160deg,#F3D3D9,#C1442B); }
+.sw-4{ background:linear-gradient(160deg,#D9E0F3,#2E3F63); }
+.sw-5{ background:linear-gradient(160deg,#F6E6C9,#B5661A); }
+.sw-6{ background:linear-gradient(160deg,#E4E9CF,#6C7A3B); }
+.sw-7{ background:linear-gradient(160deg,#EBD8F0,#6E3F8C); }
+
+/* ==========================================================================
+   6. BOTTOM NAV (mobile) / SIDE RAIL (desktop)
+   ========================================================================== */
+.nav{
+  position:fixed; bottom:0; left:0; right:0; z-index:60;
+  background:var(--surface); border-top:1px solid var(--line);
+  display:flex; justify-content:space-around; align-items:center;
+  height:var(--nav-h); padding-bottom:env(safe-area-inset-bottom);
+  box-shadow:0 -6px 18px -12px rgba(22,35,63,.25);
+}
+.nav-btn{
+  flex:1; height:100%; border:none; background:none; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  color:var(--text-soft); font-size:.62rem; font-weight:700; position:relative;
+}
+.nav-btn svg{ width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8; }
+.nav-btn.active{ color:var(--marigold-d); }
+[data-theme="dark"] .nav-btn.active{ color:var(--marigold); }
+.nav-btn .nav-dot{
+  position:absolute; top:6px; right:calc(50% - 16px); width:6px; height:6px; border-radius:50%;
+  background:var(--clay); display:none;
+}
+.nav-btn.has-badge .nav-dot{ display:block; }
+
+/* ==========================================================================
+   7. PRODUCT DETAIL DRAWER / MODAL
+   ========================================================================== */
+.overlay{
+  position:fixed; inset:0; background:rgba(15,20,33,.5); z-index:80;
+  display:none; align-items:flex-end; justify-content:center;
+}
+.overlay.open{ display:flex; }
+.drawer{
+  background:var(--surface); width:100%; max-width:560px; max-height:92vh; overflow-y:auto;
+  border-radius:22px 22px 0 0; padding:14px 18px 26px; position:relative;
+  animation:slideUp .28s cubic-bezier(.32,.72,.35,1);
+}
+@keyframes slideUp{ from{ transform:translateY(100%);} to{ transform:translateY(0);} }
+@media(min-width:640px){
+  .overlay{ align-items:center; }
+  .drawer{ border-radius:var(--radius-l); max-height:88vh; }
+}
+.drawer-handle{ width:38px; height:4px; background:var(--line); border-radius:99px; margin:2px auto 12px; }
+.drawer-close{
+  position:absolute; top:14px; right:14px; width:32px; height:32px; border-radius:50%;
+  background:var(--surface-2); border:none; display:flex; align-items:center; justify-content:center; cursor:pointer;
+}
+.drawer-close svg{ width:15px; height:15px; stroke:var(--text); fill:none; stroke-width:2.2; }
+.drawer-swatch{
+  aspect-ratio:16/10; border-radius:var(--radius-m); display:flex; align-items:center; justify-content:center;
+  font-size:4rem; margin-bottom:14px;
+}
+.drawer-cat{ font-size:.68rem; text-transform:uppercase; letter-spacing:.08em; color:var(--marigold-d); font-weight:800; }
+.drawer-title{ font-size:1.15rem; font-weight:800; margin:4px 0 8px; letter-spacing:-.01em; }
+.drawer-seller-row{
+  display:flex; align-items:center; justify-content:space-between; background:var(--surface-2);
+  border-radius:var(--radius-m); padding:10px 12px; margin-bottom:14px;
+}
+.ds-left{ display:flex; align-items:center; gap:10px; }
+.ds-avatar{
+  width:38px; height:38px; border-radius:50%; background:var(--ink); color:#fff; font-weight:800;
+  display:flex; align-items:center; justify-content:center; font-size:.85rem; flex:0 0 auto;
+}
+.ds-name{ font-weight:700; font-size:.85rem; }
+.ds-sub{ font-size:.68rem; color:var(--text-soft); display:flex; align-items:center; gap:4px; margin-top:1px; }
+.ds-sub svg{ width:10px; height:10px; stroke:var(--jade); fill:none; stroke-width:2.6; }
+.ds-sub.clickable{ cursor:pointer; background:none; border:none; padding:0; font:inherit; text-decoration:underline dotted; text-underline-offset:2px; }
+.ds-sub.badge-verified{ color:var(--jade); } .ds-sub.badge-verified svg{ stroke:var(--jade); }
+.ds-sub.badge-pending{ color:var(--marigold-d); } .ds-sub.badge-pending svg{ stroke:var(--marigold-d); }
+.ds-sub.badge-restricted{ color:var(--clay); } .ds-sub.badge-restricted svg{ stroke:var(--clay); }
+.ds-sub.badge-new{ color:var(--ink-soft); } .ds-sub.badge-new svg{ stroke:var(--ink-soft); }
+
+.trust-ring-wrap{ display:flex; flex-direction:column; align-items:center; gap:2px; }
+.trust-ring-wrap .tr-score{ font-size:.72rem; font-weight:800; }
+.tr-label{ font-size:.56rem; color:var(--text-soft); text-transform:uppercase; letter-spacing:.05em; }
+
+.drawer-price-row{ display:flex; align-items:baseline; gap:10px; margin-bottom:4px; }
+.drawer-price{ font-size:1.5rem; font-weight:800; }
+.drawer-mrp{ font-size:.9rem; color:var(--text-soft); text-decoration:line-through; }
+.drawer-disc{ font-size:.78rem; font-weight:800; color:var(--jade); }
+.drawer-note{ font-size:.74rem; color:var(--text-soft); margin-bottom:14px; }
+
+.trust-facts{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:14px 0; }
+.tf-item{
+  background:var(--surface-2); border-radius:var(--radius-s); padding:9px 8px; text-align:center;
+}
+.tf-val{ font-weight:800; font-size:.86rem; }
+.tf-label{ font-size:.6rem; color:var(--text-soft); margin-top:2px; }
+
+.drawer-desc{ font-size:.85rem; line-height:1.55; color:var(--text-soft); margin-bottom:16px; }
+
+.margin-callout{
+  display:flex; align-items:center; justify-content:space-between; background:var(--marigold-soft);
+  border:1px dashed var(--marigold); border-radius:var(--radius-m); padding:12px 14px; margin-bottom:16px;
+}
+.margin-callout .mc-label{ font-size:.72rem; color:var(--marigold-d); font-weight:700; }
+.margin-callout .mc-val{ font-size:1.1rem; font-weight:800; color:var(--marigold-d); }
+
+.drawer-actions{ display:flex; gap:10px; }
+.btn{
+  flex:1; border:none; border-radius:var(--radius-s); padding:13px; font-weight:800; font-size:.86rem;
+  cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;
+}
+.btn svg{ width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2.2; }
+.btn-primary{ background:var(--ink); color:#fff; }
+[data-theme="dark"] .btn-primary{ background:var(--marigold); color:#241500; }
+.btn-secondary{ background:var(--surface-2); color:var(--text); border:1px solid var(--line); }
+.toast{
+  position:fixed; bottom:calc(var(--nav-h) + 16px); left:50%; transform:translateX(-50%) translateY(20px);
+  background:var(--ink); color:#fff; padding:11px 18px; border-radius:999px; font-size:.82rem; font-weight:700;
+  z-index:100; opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease;
+  box-shadow:var(--shadow); white-space:nowrap;
+}
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto; }
+
+/* ==========================================================================
+   8. PLACEHOLDER ("Coming in next phase") VIEWS
+   ========================================================================== */
+.placeholder{
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+  padding:54px 20px 30px; color:var(--text-soft);
+}
+.placeholder .ph-icon{
+  width:64px; height:64px; border-radius:50%; background:var(--surface-2);
+  display:flex; align-items:center; justify-content:center; margin-bottom:16px;
+}
+.placeholder .ph-icon svg{ width:28px; height:28px; stroke:var(--ink-2); fill:none; stroke-width:1.6; }
+.placeholder h3{ color:var(--text); margin:0 0 6px; font-size:1.05rem; }
+.placeholder p{ font-size:.86rem; max-width:280px; line-height:1.5; margin:0 0 14px; }
+.ph-tag{
+  font-size:.68rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+  background:var(--marigold-soft); color:var(--marigold-d); padding:6px 12px; border-radius:999px;
+}
+
+/* ==========================================================================
+   9. PROFILE VIEW
+   ========================================================================== */
+.profile-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l);
+  padding:20px; text-align:center; margin-bottom:18px; box-shadow:var(--shadow);
+}
+.profile-avatar{
+  width:64px; height:64px; border-radius:50%; margin:0 auto 10px; background:var(--ink); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.4rem;
+}
+.profile-name{ font-weight:800; font-size:1.05rem; }
+.profile-sub{ font-size:.78rem; color:var(--text-soft); margin-top:2px; }
+.settings-list{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); overflow:hidden; }
+.settings-row{
+  display:flex; align-items:center; justify-content:space-between; padding:14px 16px;
+  border-bottom:1px solid var(--line); font-size:.86rem; font-weight:600;
+}
+.settings-row:last-child{ border-bottom:none; }
+.settings-row .sr-left{ display:flex; align-items:center; gap:10px; }
+.settings-row svg{ width:17px; height:17px; stroke:var(--ink-2); fill:none; stroke-width:1.8; }
+
+/* ==========================================================================
+   9b. RESELLER DASHBOARD — header, KPIs, weekly chart (Phase 2)
+   ========================================================================== */
+.dash-header{
+  background:linear-gradient(135deg, var(--ink) 0%, #1F2F52 100%);
+  color:#fff; border-radius:var(--radius-l); padding:20px 18px 18px; margin-bottom:18px;
+  box-shadow:var(--shadow); position:relative; overflow:hidden;
+}
+.dash-header::after{
+  content:""; position:absolute; right:-40px; top:-50px; width:170px; height:170px;
+  border-radius:50%; background:radial-gradient(circle, rgba(224,138,44,.35), transparent 70%);
+}
+.dash-top{ display:flex; justify-content:space-between; align-items:flex-start; position:relative; z-index:1; }
+.dash-top .eyebrow{ color:#C9D2E8; font-size:.66rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase; }
+.dash-name{ font-weight:800; font-size:1.15rem; margin-top:2px; }
+.dash-level{
+  display:inline-flex; align-items:center; gap:5px; background:rgba(255,255,255,.12);
+  padding:4px 10px; border-radius:999px; font-size:.7rem; font-weight:700; margin-top:6px;
+}
+.dash-level svg{ width:12px; height:12px; stroke:var(--marigold); fill:var(--marigold); }
+.dash-ring-score{ font-size:.72rem; font-weight:800; text-align:center; margin-top:2px; }
+
+.dash-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:16px; position:relative; z-index:1; }
+.dash-stat{ background:rgba(255,255,255,.08); border-radius:var(--radius-s); padding:10px 8px; }
+.dash-stat .ds-val{ font-size:1.02rem; font-weight:800; font-variant-numeric:tabular-nums; }
+.dash-stat .ds-label{ font-size:.62rem; color:#C9D2E8; margin-top:2px; }
+
+.week-chart{
+  display:flex; align-items:flex-end; gap:6px; height:64px; margin-top:16px; position:relative; z-index:1;
+}
+.week-bar-wrap{ flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; height:100%; justify-content:flex-end; }
+.week-bar{ width:100%; max-width:22px; border-radius:5px 5px 2px 2px; background:var(--marigold); min-height:4px; }
+.week-day{ font-size:.58rem; color:#B9C3DE; }
+
+/* ---- KPI grid ---- */
+.kpi-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:4px; }
+.kpi-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m);
+  padding:13px 14px; box-shadow:var(--shadow);
+}
+.kpi-label{ font-size:.68rem; color:var(--text-soft); font-weight:700; }
+.kpi-value-row{ display:flex; align-items:baseline; gap:6px; margin-top:4px; }
+.kpi-value{ font-size:1.2rem; font-weight:800; }
+.kpi-trend{ font-size:.68rem; font-weight:700; display:flex; align-items:center; gap:2px; }
+.kpi-trend svg{ width:11px; height:11px; stroke-width:2.6; fill:none; }
+.kpi-trend.up{ color:var(--jade); }
+.kpi-trend.down{ color:var(--clay); }
+
+/* ---- Orders / earnings breakdown list ---- */
+.order-list{ display:flex; flex-direction:column; gap:8px; }
+.order-row{
+  display:flex; align-items:center; gap:11px; background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--radius-m); padding:10px 12px; box-shadow:var(--shadow);
+}
+.order-swatch{
+  width:42px; height:42px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+  font-size:1.3rem; flex:0 0 auto;
+}
+.order-info{ flex:1; min-width:0; }
+.order-title{ font-size:.8rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.order-meta{ font-size:.68rem; color:var(--text-soft); margin-top:1px; }
+.order-right{ text-align:right; flex:0 0 auto; }
+.order-margin{ font-size:.82rem; font-weight:800; color:var(--jade); }
+.order-status{
+  font-size:.6rem; font-weight:800; padding:3px 8px; border-radius:999px; margin-top:3px; display:inline-block;
+}
+.status-delivered{ background:var(--jade-soft); color:var(--jade); }
+.status-transit{ background:var(--marigold-soft); color:var(--marigold-d); }
+.status-returned{ background:var(--clay-soft); color:var(--clay); }
+.status-cancelled{ background:var(--surface-2); color:var(--text-soft); }
+
+/* ---- Trust breakdown widget ---- */
+.trust-widget{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l);
+  padding:16px 16px 14px; box-shadow:var(--shadow);
+}
+.trust-widget-top{ display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+.trust-widget-score{ font-size:1.6rem; font-weight:800; }
+.trust-widget-tier{ font-size:.72rem; font-weight:700; }
+.trust-factor{ margin-bottom:10px; }
+.trust-factor:last-of-type{ margin-bottom:0; }
+.tf-row{ display:flex; justify-content:space-between; font-size:.76rem; margin-bottom:4px; }
+.tf-row .tf-name{ font-weight:600; color:var(--text); }
+.tf-row .tf-pct{ font-weight:700; color:var(--text-soft); }
+.tf-track{ height:6px; background:var(--surface-2); border-radius:99px; overflow:hidden; }
+.tf-fill{ height:100%; border-radius:99px; background:var(--jade); }
+.trust-tip{
+  display:flex; gap:9px; align-items:flex-start; background:var(--marigold-soft); border-radius:var(--radius-s);
+  padding:10px 12px; margin-top:14px; font-size:.76rem; color:var(--marigold-d); line-height:1.45;
+}
+.trust-tip svg{ width:16px; height:16px; stroke:var(--marigold-d); fill:none; stroke-width:2; flex:0 0 auto; margin-top:1px; }
+
+/* ---- AI tool cards ---- */
+.ai-tools{ display:grid; grid-template-columns:1fr; gap:14px; }
+@media(min-width:720px){ .ai-tools{ grid-template-columns:1fr 1fr; } }
+.ai-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l);
+  padding:16px; box-shadow:var(--shadow); display:flex; flex-direction:column;
+}
+.ai-card-head{ display:flex; align-items:center; gap:9px; margin-bottom:12px; }
+.ai-card-icon{
+  width:34px; height:34px; border-radius:10px; background:var(--marigold-soft);
+  display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+}
+.ai-card-icon svg{ width:17px; height:17px; stroke:var(--marigold-d); fill:none; stroke-width:1.9; }
+.ai-card-title{ font-weight:800; font-size:.92rem; }
+.ai-card-sub{ font-size:.68rem; color:var(--text-soft); margin-top:1px; }
+
+.field-label{ font-size:.7rem; font-weight:700; color:var(--text-soft); margin-bottom:6px; display:block; }
+select.field-select{
+  width:100%; padding:10px 12px; border-radius:var(--radius-s); border:1px solid var(--line);
+  background:var(--surface-2); color:var(--text); font-size:.82rem; font-weight:600; margin-bottom:12px;
+  appearance:none; -webkit-appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B6472' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");
+  background-repeat:no-repeat; background-position:right 10px center; background-size:16px;
+}
+.btn-ai{
+  border:none; background:var(--ink); color:#fff; font-weight:800; font-size:.82rem;
+  padding:11px; border-radius:var(--radius-s); cursor:pointer; display:flex; align-items:center;
+  justify-content:center; gap:7px; width:100%;
+}
+[data-theme="dark"] .btn-ai{ background:var(--marigold); color:#241500; }
+.btn-ai svg{ width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2.1; }
+.btn-ai.loading svg{ animation:spin 0.9s linear infinite; }
+@keyframes spin{ to{ transform:rotate(360deg); } }
+
+.caption-list{ margin-top:14px; display:flex; flex-direction:column; gap:9px; }
+.caption-card{
+  background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius-s);
+  padding:11px 12px; font-size:.78rem; line-height:1.5; position:relative;
+}
+.caption-card .cap-copy{
+  position:absolute; top:8px; right:8px; border:none; background:var(--surface);
+  border:1px solid var(--line); width:26px; height:26px; border-radius:50%; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+}
+.caption-card .cap-copy svg{ width:12px; height:12px; stroke:var(--ink-2); fill:none; stroke-width:2.2; }
+.caption-card .cap-text{ padding-right:30px; white-space:pre-line; }
+
+.margin-slider-row{ margin-bottom:10px; }
+.margin-readout{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; }
+.margin-readout .mr-price{ font-size:1.25rem; font-weight:800; }
+.margin-readout .mr-margin{ font-size:.78rem; font-weight:700; color:var(--jade); }
+input[type="range"].margin-slider{
+  -webkit-appearance:none; width:100%; height:6px; border-radius:99px; background:var(--surface-2); outline:none;
+}
+input[type="range"].margin-slider::-webkit-slider-thumb{
+  -webkit-appearance:none; width:20px; height:20px; border-radius:50%; background:var(--marigold);
+  border:3px solid var(--surface); box-shadow:0 1px 4px rgba(0,0,0,.3); cursor:pointer; margin-top:-7px;
+}
+input[type="range"].margin-slider::-webkit-slider-runnable-track{ height:6px; border-radius:99px; }
+.margin-bounds{ display:flex; justify-content:space-between; font-size:.64rem; color:var(--text-soft); margin-top:4px; }
+.margin-hint{ font-size:.7rem; color:var(--text-soft); margin-top:10px; line-height:1.4; }
+.margin-hint.warn{ color:var(--clay); }
+
+/* ---- Suggested products (horizontal scroll) ---- */
+.suggest-row{ display:flex; gap:12px; overflow-x:auto; padding:2px 2px 8px; scrollbar-width:none; }
+.suggest-row::-webkit-scrollbar{ display:none; }
+.suggest-card{
+  flex:0 0 auto; width:150px; background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--radius-m); overflow:hidden; box-shadow:var(--shadow);
+}
+.suggest-swatch{ height:96px; display:flex; align-items:center; justify-content:center; font-size:2.1rem; }
+.suggest-body{ padding:9px 10px 11px; }
+.suggest-title{ font-size:.74rem; font-weight:700; line-height:1.25; min-height:2em; }
+.suggest-margin{ font-size:.68rem; font-weight:800; color:var(--marigold-d); margin:5px 0 8px; }
+.suggest-add{
+  width:100%; border:none; background:var(--ink); color:#fff; font-weight:700; font-size:.68rem;
+  padding:7px; border-radius:7px; cursor:pointer;
+}
+[data-theme="dark"] .suggest-add{ background:var(--marigold); color:#241500; }
+
+/* ---- Buyer-mode upsell card on Sell & Earn ---- */
+.upsell-card{
+  background:var(--surface); border:1px dashed var(--marigold); border-radius:var(--radius-l);
+  padding:26px 20px; text-align:center; margin-top:6px;
+}
+.upsell-card .ph-icon{ background:var(--marigold-soft); margin:0 auto 14px; }
+.upsell-card .ph-icon svg{ stroke:var(--marigold-d); }
+.upsell-card h3{ margin:0 0 6px; }
+.upsell-card p{ font-size:.85rem; color:var(--text-soft); max-width:320px; margin:0 auto 16px; line-height:1.5; }
+.upsell-btn{
+  border:none; background:var(--ink); color:#fff; font-weight:800; font-size:.85rem;
+  padding:12px 22px; border-radius:999px; cursor:pointer;
+}
+[data-theme="dark"] .upsell-btn{ background:var(--marigold); color:#241500; }
+
+.subsection-title{ font-size:.95rem; font-weight:800; margin:22px 2px 12px; letter-spacing:-.01em; }
+.subsection-title:first-child{ margin-top:0; }
+
+/* ==========================================================================
+   11. ORDERS VIEW — status stepper, disputes, COD nudges (Phase 3)
+   ========================================================================== */
+.orders-header-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l);
+  padding:16px; margin-bottom:18px; box-shadow:var(--shadow);
+}
+.orders-header-card.protection{ border-color:var(--jade); }
+.ohc-top{ display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.ohc-icon{
+  width:34px; height:34px; border-radius:10px; background:var(--jade-soft);
+  display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+}
+.ohc-icon svg{ width:17px; height:17px; stroke:var(--jade); fill:none; stroke-width:2; }
+.ohc-title{ font-weight:800; font-size:.92rem; }
+.ohc-body{ font-size:.79rem; color:var(--text-soft); line-height:1.5; margin-bottom:10px; }
+.sla-chip-row{ display:flex; gap:8px; flex-wrap:wrap; }
+.sla-chip{
+  font-size:.66rem; font-weight:700; background:var(--jade-soft); color:var(--jade);
+  padding:5px 10px; border-radius:999px;
+}
+.link-inline{ background:none; border:none; color:var(--ink-2); font-weight:700; font-size:.78rem; text-decoration:underline; cursor:pointer; padding:0; }
+
+.nudge-banner{
+  display:flex; gap:10px; align-items:flex-start; background:var(--clay-soft); border:1px solid var(--clay);
+  border-radius:var(--radius-m); padding:12px 14px; margin-bottom:18px;
+}
+.nudge-banner svg{ width:18px; height:18px; stroke:var(--clay); fill:none; stroke-width:2; flex:0 0 auto; margin-top:1px; }
+.nudge-banner .nb-title{ font-weight:800; font-size:.8rem; color:var(--clay); margin-bottom:2px; }
+.nudge-banner .nb-body{ font-size:.76rem; color:var(--text); line-height:1.45; }
+
+.dispute-row{
+  display:flex; align-items:center; gap:11px; background:var(--surface); border:1px solid var(--marigold);
+  border-radius:var(--radius-m); padding:10px 12px; margin-bottom:8px; box-shadow:var(--shadow);
+}
+.dispute-row.resolved{ border-color:var(--line); }
+.dispute-swatch{ width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex:0 0 auto; }
+.dispute-info{ flex:1; min-width:0; }
+.dispute-title{ font-size:.78rem; font-weight:700; }
+.dispute-meta{ font-size:.68rem; color:var(--text-soft); margin-top:1px; }
+.dispute-sla{ font-size:.64rem; font-weight:800; color:var(--marigold-d); background:var(--marigold-soft); padding:3px 8px; border-radius:999px; white-space:nowrap; }
+.dispute-sla.done{ color:var(--jade); background:var(--jade-soft); }
+
+.order-row.clickable{ cursor:pointer; }
+.order-row.clickable:active{ transform:scale(.99); }
+.order-row .or-badge{
+  font-size:.6rem; font-weight:800; padding:2px 7px; border-radius:999px; margin-top:3px; display:inline-block;
+  background:var(--clay-soft); color:var(--clay);
+}
+
+/* ---- Status stepper (buyer + reseller order detail) ---- */
+.stepper{ display:flex; flex-direction:column; margin:6px 0 4px; }
+.step{ display:flex; gap:12px; position:relative; padding-bottom:22px; }
+.step:last-child{ padding-bottom:0; }
+.step-dot{
+  width:22px; height:22px; border-radius:50%; background:var(--surface-2); border:2px solid var(--line);
+  display:flex; align-items:center; justify-content:center; flex:0 0 auto; z-index:1; color:transparent;
+}
+.step-dot svg{ width:12px; height:12px; stroke:#fff; fill:none; stroke-width:3; }
+.step.done .step-dot{ background:var(--jade); border-color:var(--jade); }
+.step.current .step-dot{ background:var(--marigold); border-color:var(--marigold); box-shadow:0 0 0 4px var(--marigold-soft); }
+.step-line{ position:absolute; left:10px; top:22px; bottom:-22px; width:2px; background:var(--line); }
+.step.done .step-line{ background:var(--jade); }
+.step:last-child .step-line{ display:none; }
+.step-label{ font-weight:700; font-size:.83rem; }
+.step-date{ font-size:.68rem; color:var(--text-soft); margin-top:1px; }
+.step:not(.done):not(.current) .step-label{ color:var(--text-soft); }
+
+.return-window-note{ font-size:.72rem; color:var(--text-soft); margin:14px 0 10px; line-height:1.4; }
+.reason-list{ display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
+.reason-option{
+  display:flex; align-items:center; gap:9px; border:1px solid var(--line); border-radius:var(--radius-s);
+  padding:10px 12px; cursor:pointer; font-size:.82rem; font-weight:600;
+}
+.reason-option input{ accent-color:var(--marigold); width:16px; height:16px; }
+.reason-option.selected{ border-color:var(--marigold); background:var(--marigold-soft); }
+
+.dispute-detail-panel{
+  background:var(--marigold-soft); border-radius:var(--radius-m); padding:13px 14px; margin:14px 0; font-size:.8rem; color:var(--marigold-d); line-height:1.5;
+}
+.dispute-detail-panel.resolved{ background:var(--jade-soft); color:var(--jade); }
+.dispute-detail-panel .dd-title{ font-weight:800; margin-bottom:4px; display:flex; align-items:center; justify-content:space-between; }
+
+/* ---- Payment method selector (buyer drawer) ---- */
+.pay-select{ display:flex; gap:8px; margin-bottom:14px; }
+.pay-option{
+  flex:1; border:1.5px solid var(--line); border-radius:var(--radius-s); padding:10px; text-align:center;
+  cursor:pointer; background:var(--surface);
+}
+.pay-option.active{ border-color:var(--marigold); background:var(--marigold-soft); }
+.pay-option .po-label{ font-weight:800; font-size:.8rem; }
+.pay-option .po-tag{ font-size:.62rem; color:var(--jade); font-weight:700; margin-top:2px; }
+.pay-option.active .po-tag{ color:var(--marigold-d); }
+.pay-option .po-note{ font-size:.62rem; color:var(--text-soft); margin-top:2px; }
+
+/* ---- Generic info modal reuse of drawer ---- */
+.info-modal-body{ font-size:.85rem; color:var(--text-soft); line-height:1.6; }
+.vstate-row{ display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--line); }
+.vstate-row:last-child{ border-bottom:none; }
+.vstate-dot{ width:10px; height:10px; border-radius:50%; flex:0 0 auto; margin-top:5px; }
+.vstate-label{ font-weight:800; font-size:.82rem; color:var(--text); }
+.vstate-desc{ font-size:.76rem; color:var(--text-soft); margin-top:2px; line-height:1.45; }
+.weight-row{ display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); font-size:.82rem; }
+.weight-row:last-child{ border-bottom:none; }
+.weight-pct{ font-weight:800; color:var(--ink-2); }
+.tier-row{ display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+.tier-row:last-child{ border-bottom:none; }
+.tier-chip{ font-size:.68rem; font-weight:800; padding:3px 9px; border-radius:999px; flex:0 0 auto; height:fit-content; white-space:nowrap; }
+
+.info-btn{
+  background:none; border:none; padding:0; cursor:pointer; color:var(--ink-2); display:inline-flex;
+  align-items:center; gap:3px; font-size:.72rem; font-weight:700; text-decoration:underline;
+}
+
+/* ==========================================================================
+   13. HYPERLOCAL COMMUNITY LAYER (Phase 4)
+   ========================================================================== */
+
+/* ---- Explore segmented tabs ---- */
+.explore-tabs{
+  display:flex; gap:8px; margin:2px 0 16px; background:var(--surface-2); border-radius:999px;
+  padding:3px; border:1px solid var(--line); max-width:280px;
+}
+.explore-tab{
+  flex:1; border:none; background:transparent; padding:9px 10px; border-radius:999px;
+  font-weight:700; font-size:.8rem; cursor:pointer; color:var(--text-soft);
+}
+.explore-tab.active{ background:var(--ink); color:#fff; }
+[data-theme="dark"] .explore-tab.active{ background:var(--marigold); color:#241500; }
+
+/* ---- Cluster chip row (reuses .chip-row/.chip look, distinct label) ---- */
+.cluster-note{ font-size:.76rem; color:var(--text-soft); margin:0 2px 10px; }
+
+/* ---- Community feed ---- */
+.feed-item{
+  display:flex; gap:11px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m);
+  padding:11px 12px; margin-bottom:8px; box-shadow:var(--shadow);
+}
+.feed-icon{
+  width:34px; height:34px; border-radius:50%; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+  background:var(--jade-soft);
+}
+.feed-icon svg{ width:16px; height:16px; stroke:var(--jade); fill:none; stroke-width:2; }
+.feed-icon.type-milestone{ background:var(--marigold-soft); }
+.feed-icon.type-milestone svg{ stroke:var(--marigold-d); }
+.feed-icon.type-review{ background:var(--marigold-soft); }
+.feed-icon.type-review svg{ stroke:var(--marigold-d); fill:var(--marigold-d); }
+.feed-text{ font-size:.8rem; line-height:1.45; }
+.feed-meta{ font-size:.66rem; color:var(--text-soft); margin-top:3px; }
+
+/* ---- Group buy cards ---- */
+.groupbuy-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m);
+  padding:13px 14px; margin-bottom:10px; box-shadow:var(--shadow);
+}
+.gb-top{ display:flex; gap:11px; align-items:center; margin-bottom:10px; }
+.gb-swatch{ width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; flex:0 0 auto; }
+.gb-title{ font-size:.82rem; font-weight:700; }
+.gb-sub{ font-size:.7rem; color:var(--text-soft); margin-top:1px; }
+.gb-discount{
+  margin-left:auto; background:var(--jade-soft); color:var(--jade); font-weight:800; font-size:.72rem;
+  padding:4px 9px; border-radius:999px; white-space:nowrap;
+}
+.gb-progress-track{ height:8px; border-radius:99px; background:var(--surface-2); overflow:hidden; margin-bottom:6px; }
+.gb-progress-fill{ height:100%; background:var(--marigold); border-radius:99px; transition:width .3s ease; }
+.gb-progress-fill.unlocked{ background:var(--jade); }
+.gb-meta-row{ display:flex; justify-content:space-between; align-items:center; font-size:.68rem; color:var(--text-soft); margin-bottom:10px; }
+.gb-join-btn{
+  width:100%; border:none; background:var(--ink); color:#fff; font-weight:800; font-size:.8rem;
+  padding:10px; border-radius:var(--radius-s); cursor:pointer;
+}
+[data-theme="dark"] .gb-join-btn{ background:var(--marigold); color:#241500; }
+.gb-join-btn.joined{ background:var(--jade); color:#fff; cursor:default; }
+.gb-join-btn:disabled{ opacity:.85; cursor:default; }
+
+/* ---- Kirana pickup-return point cards ---- */
+.kirana-card{
+  display:flex; gap:11px; align-items:flex-start; background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--radius-m); padding:12px 13px; margin-bottom:8px; box-shadow:var(--shadow);
+}
+.kirana-icon{
+  width:36px; height:36px; border-radius:10px; background:var(--marigold-soft); flex:0 0 auto;
+  display:flex; align-items:center; justify-content:center;
+}
+.kirana-icon svg{ width:17px; height:17px; stroke:var(--marigold-d); fill:none; stroke-width:1.9; }
+.kirana-name{ font-size:.82rem; font-weight:700; }
+.kirana-addr{ font-size:.72rem; color:var(--text-soft); margin-top:1px; }
+.kirana-meta{ font-size:.68rem; color:var(--text-soft); margin-top:4px; display:flex; gap:10px; }
+.kirana-dist{ margin-left:auto; font-size:.7rem; font-weight:800; color:var(--ink-2); flex:0 0 auto; white-space:nowrap; }
+
+/* ---- Local sellers horizontal scroll ---- */
+.seller-card{
+  flex:0 0 auto; width:132px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m);
+  padding:14px 10px; text-align:center; box-shadow:var(--shadow); cursor:pointer;
+}
+.seller-avatar-lg{
+  width:46px; height:46px; border-radius:50%; background:var(--ink); color:#fff; font-weight:800;
+  display:flex; align-items:center; justify-content:center; margin:0 auto 8px; font-size:.95rem;
+}
+.seller-card-name{ font-size:.76rem; font-weight:700; line-height:1.3; min-height:2em; }
+.seller-card-rating{ font-size:.68rem; color:var(--text-soft); margin-top:4px; }
+
+/* ---- Live & upcoming events ---- */
+.live-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); overflow:hidden;
+  margin-bottom:12px; box-shadow:var(--shadow); cursor:pointer;
+}
+.live-card-media{
+  height:120px; display:flex; align-items:center; justify-content:center; font-size:2.4rem; position:relative;
+  background:linear-gradient(135deg, var(--ink) 0%, #1F2F52 100%); color:rgba(255,255,255,.85);
+}
+.live-badge{
+  position:absolute; top:9px; left:9px; display:flex; align-items:center; gap:5px; background:var(--clay);
+  color:#fff; font-size:.62rem; font-weight:800; padding:4px 9px 4px 7px; border-radius:999px; letter-spacing:.04em;
+}
+.live-badge .dot{ width:6px; height:6px; border-radius:50%; background:#fff; animation:pulse-dot 1.3s infinite; }
+@keyframes pulse-dot{ 0%,100%{ opacity:1; } 50%{ opacity:.3; } }
+.live-viewers{
+  position:absolute; top:9px; right:9px; background:rgba(0,0,0,.45); color:#fff; font-size:.62rem; font-weight:700;
+  padding:4px 9px; border-radius:999px;
+}
+.upcoming-badge{
+  position:absolute; top:9px; left:9px; background:rgba(255,255,255,.16); color:#fff; font-size:.62rem; font-weight:800;
+  padding:4px 9px; border-radius:999px;
+}
+.live-card-body{ padding:11px 13px 13px; }
+.live-card-title{ font-size:.85rem; font-weight:700; }
+.live-card-seller{ font-size:.7rem; color:var(--text-soft); margin-top:2px; }
+.live-card-cta{ font-size:.72rem; font-weight:800; color:var(--marigold-d); margin-top:6px; }
+
+/* ---- Live event modal ---- */
+.live-modal-media{
+  height:200px; border-radius:var(--radius-m); background:linear-gradient(135deg, var(--ink) 0%, #1F2F52 100%);
+  display:flex; align-items:center; justify-content:center; font-size:3rem; color:rgba(255,255,255,.85);
+  position:relative; margin-bottom:12px;
+}
+.live-tag-chip{
+  position:absolute; bottom:10px; left:10px; display:flex; gap:8px;
+}
+.live-tag-product{
+  background:rgba(255,255,255,.92); color:var(--ink); font-size:.68rem; font-weight:800; padding:5px 10px;
+  border-radius:999px; cursor:pointer; border:none;
+}
+.live-chat{
+  background:var(--surface-2); border-radius:var(--radius-m); padding:10px 12px; max-height:150px; overflow-y:auto;
+  margin-bottom:10px; display:flex; flex-direction:column; gap:8px;
+}
+.live-chat-msg{ font-size:.78rem; line-height:1.4; }
+.live-chat-msg .lcm-name{ font-weight:800; color:var(--ink-2); }
+.live-chat-input-row{ display:flex; gap:8px; }
+.live-chat-input{
+  flex:1; border:1px solid var(--line); border-radius:999px; padding:9px 14px; font-size:.82rem;
+  background:var(--surface); color:var(--text);
+}
+.live-chat-send{
+  border:none; background:var(--ink); color:#fff; width:40px; height:40px; border-radius:50%; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+}
+[data-theme="dark"] .live-chat-send{ background:var(--marigold); color:#241500; }
+.live-chat-send svg{ width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2.2; }
+.reminder-btn{
+  border:1px solid var(--marigold); background:var(--marigold-soft); color:var(--marigold-d); font-weight:800;
+  font-size:.78rem; padding:9px; border-radius:var(--radius-s); cursor:pointer; width:100%;
+}
+.reminder-btn.set{ background:var(--jade-soft); border-color:var(--jade); color:var(--jade); }
+
+/* ==========================================================================
+   15. ADMIN & OPS SHELL (Phase 5)
+   ========================================================================== */
+#adminShell{ padding:16px; max-width:1180px; margin:0 auto; }
+#app.admin-mode{ padding-left:0 !important; padding-bottom:0 !important; }
+.admin-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.admin-header h2{ margin:2px 0 0; font-size:1.15rem; letter-spacing:-.01em; }
+#adminTabs{ margin-bottom:18px; }
+
+.admin-section-title{ font-size:.95rem; font-weight:800; margin:22px 2px 12px; letter-spacing:-.01em; }
+.admin-section-title:first-child{ margin-top:0; }
+
+/* ---- Table ---- */
+.admin-table-wrap{ overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius-m); box-shadow:var(--shadow); }
+table.admin-table{ width:100%; border-collapse:collapse; min-width:640px; background:var(--surface); }
+.admin-table th{
+  text-align:left; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-soft);
+  padding:12px 14px; border-bottom:1px solid var(--line); background:var(--surface-2); white-space:nowrap;
+}
+.admin-table th.sortable{ cursor:pointer; user-select:none; }
+.admin-table th.sortable:hover{ color:var(--ink-2); }
+.admin-table td{ padding:11px 14px; border-bottom:1px solid var(--line); font-size:.82rem; white-space:nowrap; }
+.admin-table tr:last-child td{ border-bottom:none; }
+.admin-table td.risk-high{ color:var(--clay); font-weight:800; }
+.admin-table td.risk-ok{ color:var(--jade); font-weight:700; }
+.table-badge{ display:inline-flex; align-items:center; gap:4px; font-size:.68rem; font-weight:800; padding:3px 9px; border-radius:999px; }
+.table-action-btn{
+  border:1px solid var(--line); background:var(--surface); color:var(--ink-2); font-weight:700; font-size:.72rem;
+  padding:6px 11px; border-radius:var(--radius-s); cursor:pointer;
+}
+.table-action-btn:hover{ background:var(--surface-2); }
+
+/* ---- Return-risk bars ---- */
+.risk-bar-row{ margin-bottom:12px; }
+.risk-bar-top{ display:flex; justify-content:space-between; font-size:.8rem; margin-bottom:5px; }
+.risk-bar-top .rb-name{ font-weight:700; }
+.risk-bar-top .rb-val{ font-weight:800; }
+.risk-bar-track{ height:9px; border-radius:99px; background:var(--surface-2); overflow:hidden; }
+.risk-bar-fill{ height:100%; border-radius:99px; background:var(--jade); }
+.risk-bar-fill.warn{ background:var(--marigold); }
+.risk-bar-fill.danger{ background:var(--clay); }
+
+/* ---- Cluster performance cards ---- */
+.cluster-perf-grid{ display:grid; grid-template-columns:1fr; gap:12px; }
+@media(min-width:640px){ .cluster-perf-grid{ grid-template-columns:repeat(2,1fr); } }
+.cluster-perf-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:14px 16px;
+  box-shadow:var(--shadow);
+}
+.cp-top{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; }
+.cp-city{ font-weight:800; font-size:.9rem; }
+.cp-state{ font-size:.68rem; color:var(--text-soft); }
+.cp-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.cp-stat-val{ font-weight:800; font-size:.88rem; }
+.cp-stat-label{ font-size:.6rem; color:var(--text-soft); margin-top:1px; }
+.cp-top-cat{
+  margin-top:10px; font-size:.72rem; color:var(--marigold-d); background:var(--marigold-soft);
+  padding:5px 10px; border-radius:999px; display:inline-block; font-weight:700;
+}
+
+/* ---- Moderation queue ---- */
+.mod-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:13px 14px;
+  margin-bottom:10px; box-shadow:var(--shadow);
+}
+.mod-top{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.mod-avatar{ width:36px; height:36px; border-radius:50%; background:var(--ink); color:#fff; font-weight:800; font-size:.82rem; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+.mod-name{ font-weight:700; font-size:.84rem; }
+.mod-meta{ font-size:.7rem; color:var(--text-soft); margin-top:1px; }
+.mod-actions{ display:flex; gap:8px; }
+.mod-actions .btn-sm{
+  flex:1; border:none; font-weight:800; font-size:.76rem; padding:9px; border-radius:var(--radius-s); cursor:pointer;
+}
+.mod-actions .btn-approve{ background:var(--jade); color:#fff; }
+.mod-actions .btn-reject{ background:var(--clay-soft); color:var(--clay); }
+.mod-actions .btn-neutral{ background:var(--surface-2); color:var(--text); border:1px solid var(--line); }
+
+.flagged-review-card{
+  background:var(--surface); border:1px solid var(--clay); border-radius:var(--radius-m); padding:13px 14px;
+  margin-bottom:10px; box-shadow:var(--shadow);
+}
+.fr-product{ font-size:.72rem; color:var(--text-soft); font-weight:700; margin-bottom:4px; }
+.fr-text{ font-size:.82rem; line-height:1.5; font-style:italic; color:var(--text); margin-bottom:6px; }
+.fr-reason{ font-size:.7rem; color:var(--clay); margin-bottom:10px; }
+
+.admin-empty{ font-size:.82rem; color:var(--text-soft); padding:14px 2px; }
+
+/* ==========================================================================
+   17. ONBOARDING (Phase 6)
+   ========================================================================== */
+.onboard-overlay{
+  position:fixed; inset:0; z-index:200; background:rgba(15,20,33,.6);
+  display:flex; align-items:center; justify-content:center; padding:20px;
+}
+.onboard-overlay.hidden{ display:none; }
+.onboard-card{
+  background:var(--surface); border-radius:var(--radius-l); padding:26px 24px 24px; width:100%; max-width:420px;
+  box-shadow:0 20px 60px -20px rgba(0,0,0,.5); animation:obPop .3s cubic-bezier(.32,.72,.35,1);
+}
+@keyframes obPop{ from{ opacity:0; transform:translateY(14px) scale(.98); } to{ opacity:1; transform:none; } }
+.onboard-dots{ display:flex; gap:6px; justify-content:center; margin-bottom:18px; }
+.ob-dot{ width:7px; height:7px; border-radius:50%; background:var(--line); }
+.ob-dot.active{ background:var(--marigold); width:20px; border-radius:99px; transition:width .2s ease; }
+.ob-icon-row{ display:flex; justify-content:center; margin-bottom:6px; }
+.ob-mark{
+  width:56px; height:56px; border-radius:16px;
+  background:conic-gradient(from 220deg, var(--jade), var(--marigold) 55%, var(--jade));
+  display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:1.6rem;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.35);
+}
+.onboard-title{ font-size:1.2rem; font-weight:800; text-align:center; margin:14px 0 6px; letter-spacing:-.01em; }
+.onboard-sub{ font-size:.85rem; color:var(--text-soft); text-align:center; line-height:1.5; margin-bottom:18px; }
+.ob-pillars{ display:flex; flex-direction:column; gap:10px; margin-bottom:20px; }
+.ob-pillar{ display:flex; gap:11px; align-items:flex-start; }
+.ob-pillar-icon{
+  width:32px; height:32px; border-radius:9px; background:var(--jade-soft); flex:0 0 auto;
+  display:flex; align-items:center; justify-content:center;
+}
+.ob-pillar-icon svg{ width:16px; height:16px; stroke:var(--jade); fill:none; stroke-width:2; }
+.ob-pillar-text{ font-size:.8rem; line-height:1.4; }
+.ob-pillar-text strong{ display:block; font-size:.83rem; margin-bottom:1px; }
+
+.ob-field{ margin-bottom:16px; }
+.ob-input{
+  width:100%; padding:12px 14px; border-radius:var(--radius-s); border:1px solid var(--line);
+  background:var(--surface-2); color:var(--text); font-size:.9rem;
+}
+.ob-input:focus{ border-color:var(--marigold); }
+.ob-city-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-top:6px; }
+.ob-city-opt{
+  border:1.5px solid var(--line); background:var(--surface); border-radius:var(--radius-s); padding:10px;
+  text-align:left; cursor:pointer; font-size:.78rem;
+}
+.ob-city-opt.active{ border-color:var(--marigold); background:var(--marigold-soft); }
+.ob-city-opt .oc-name{ font-weight:700; }
+.ob-city-opt .oc-state{ font-size:.66rem; color:var(--text-soft); }
+
+.ob-mode-grid{ display:flex; flex-direction:column; gap:10px; margin-bottom:6px; }
+.ob-mode-card{
+  border:1.5px solid var(--line); background:var(--surface); border-radius:var(--radius-m); padding:14px;
+  text-align:left; cursor:pointer;
+}
+.ob-mode-card.active{ border-color:var(--marigold); background:var(--marigold-soft); }
+.ob-mode-card .om-title{ font-weight:800; font-size:.9rem; display:flex; align-items:center; gap:8px; }
+.ob-mode-card .om-title svg{ width:17px; height:17px; stroke:var(--ink-2); fill:none; stroke-width:1.9; }
+.ob-mode-card .om-desc{ font-size:.76rem; color:var(--text-soft); margin-top:4px; line-height:1.4; }
+
+.onboard-actions{ display:flex; gap:10px; margin-top:6px; }
+.onboard-actions .btn{ padding:12px; }
+.onboard-skip{
+  display:block; margin:14px auto 0; background:none; border:none; color:var(--text-soft);
+  font-size:.76rem; font-weight:700; cursor:pointer; text-decoration:underline;
+}
+
+/* ---- Home greeting ---- */
+.home-greeting{ margin:2px 2px 14px; }
+.home-greeting .hg-hi{ font-size:1.05rem; font-weight:800; letter-spacing:-.01em; }
+.home-greeting .hg-sub{ font-size:.8rem; color:var(--text-soft); margin-top:2px; }
+
+/* ---- Generic empty state (community sections etc.) ---- */
+.empty-state{
+  display:flex; flex-direction:column; align-items:flex-start; gap:6px; background:var(--surface-2);
+  border:1px dashed var(--line); border-radius:var(--radius-m); padding:16px; margin-bottom:18px;
+}
+.empty-state .es-icon{
+  width:32px; height:32px; border-radius:9px; background:var(--surface); display:flex; align-items:center;
+  justify-content:center; margin-bottom:2px;
+}
+.empty-state .es-icon svg{ width:16px; height:16px; stroke:var(--ink-soft); fill:none; stroke-width:1.8; }
+.empty-state .es-title{ font-weight:700; font-size:.83rem; }
+.empty-state .es-body{ font-size:.76rem; color:var(--text-soft); line-height:1.45; }
+
+/* ==========================================================================
+   18. RESPONSIVE — DESKTOP / TABLET
+   ========================================================================== */
+@media(min-width:900px){
+  #app{ padding-bottom:24px; padding-left:96px; }
+  .topbar{ padding-left:16px; }
+  .nav{
+    top:0; bottom:0; left:0; right:auto; width:82px; height:100%;
+    flex-direction:column; justify-content:flex-start; gap:6px; padding-top:22px;
+    border-top:none; border-right:1px solid var(--line); box-shadow:6px 0 18px -14px rgba(22,35,63,.2);
+  }
+  .nav-btn{ flex:0 0 auto; height:64px; font-size:.64rem; }
+  .nav-btn .nav-dot{ right:20px; top:10px; }
+  .product-grid{ grid-template-columns:repeat(4,1fr); }
+  .earn-grid{ grid-template-columns:repeat(3,1fr); }
+  .kpi-grid{ grid-template-columns:repeat(4,1fr); }
+  .dash-stats{ grid-template-columns:repeat(3,240px); }
+  .groupbuy-grid, .kirana-grid, .live-grid{ display:grid; gap:12px; }
+  .groupbuy-grid{ grid-template-columns:repeat(2,1fr); }
+  .kirana-grid{ grid-template-columns:repeat(2,1fr); }
+  .live-grid{ grid-template-columns:repeat(3,1fr); }
+  .groupbuy-grid .groupbuy-card, .kirana-grid .kirana-card{ margin-bottom:0; }
+  main{ padding:20px 22px; }
+}
+@media(min-width:600px) and (max-width:899px){
+  .product-grid{ grid-template-columns:repeat(3,1fr); }
+}
+
+/* reduced motion */
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:.001ms !important; transition-duration:.001ms !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ============================== TOPBAR ============================== -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">V</span>
+        <span>
+          Vishwas
+          <small>Verified local commerce</small>
+        </span>
+      </div>
+      <div class="topbar-actions">
+        <div class="city-wrap">
+          <button class="city-btn" id="cityBtn" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 24 24"><path d="M12 21s7-6.6 7-11.5A7 7 0 0 0 5 9.5C5 14.4 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.3"/></svg>
+            <span id="cityLabel">Lucknow</span>
+            <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="city-menu" id="cityMenu" role="menu"></div>
+        </div>
+        <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">
+          <svg id="themeIcon" viewBox="0 0 24 24"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4.5"/></svg>
+        </button>
+        <button class="icon-btn" id="adminBtn" aria-label="Admin & Ops view" title="Admin & Ops">
+          <svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/><path d="M9.5 12l1.7 1.7L15 10"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mode-switch" id="modeSwitch" data-mode="buyer">
+      <div class="mode-thumb"></div>
+      <button id="modeBuyerBtn" class="active" aria-pressed="true">
+        <svg viewBox="0 0 24 24"><path d="M6 9V7a6 6 0 0 1 12 0v2"/><rect x="4" y="9" width="16" height="12" rx="2"/></svg>
+        Buyer
+      </button>
+      <button id="modeResellerBtn" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M3 11l2-6h14l2 6"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8Z"/><path d="M9 11v2a3 3 0 0 0 6 0v-2"/></svg>
+        Reseller
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================== MAIN ============================== -->
+  <main>
+
+    <!-- ---------- HOME VIEW ---------- -->
+    <section class="view active" id="view-home">
+
+      <div id="homeGreeting" class="home-greeting"></div>
+
+      <div class="trust-strip" id="trustStrip"></div>
+
+      <div id="resellerWidgetSlot"></div>
+
+      <div class="section-head">
+        <div>
+          <span class="eyebrow" id="catEyebrow">Shop by category</span>
+          <h2>Browse categories</h2>
+        </div>
+      </div>
+      <div class="chip-row" id="categoryChips"></div>
+
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Near you</span>
+          <h2 id="productsHeading">Trending in Lucknow</h2>
+        </div>
+        <button class="link-btn" id="seeAllBtn">See all</button>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+
+    </section>
+
+    <!-- ---------- EXPLORE VIEW ---------- -->
+    <section class="view" id="view-explore">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Explore</span>
+          <h2 id="exploreHeading">Search the catalog</h2>
+        </div>
+      </div>
+
+      <div class="explore-tabs" id="exploreTabs">
+        <button class="explore-tab active" data-etab="products">Products</button>
+        <button class="explore-tab" data-etab="community">Community</button>
+      </div>
+
+      <div id="exploreTabProducts">
+        <div class="chip-row" id="exploreChips"></div>
+        <div class="product-grid" id="exploreGrid"></div>
+      </div>
+
+      <div id="exploreTabCommunity" style="display:none;">
+        <div id="communityContent"><!-- populated by JS --></div>
+      </div>
+    </section>
+
+    <!-- ---------- SELL & EARN VIEW (Phase 2: full reseller dashboard) ---------- -->
+    <section class="view" id="view-sell">
+      <div id="sellContent"><!-- populated by JS: upsell (buyer mode) or full dashboard (reseller mode) --></div>
+    </section>
+
+    <!-- ---------- ORDERS VIEW (Phase 3: transparent order status + disputes) ---------- -->
+    <section class="view" id="view-orders">
+      <div id="ordersContent"><!-- populated by JS: mode-aware (My Orders / Customer Orders) --></div>
+    </section>
+
+    <!-- ---------- PROFILE VIEW ---------- -->
+    <section class="view" id="view-profile">
+      <div class="profile-card">
+        <div class="profile-avatar" id="profileAvatar">RV</div>
+        <div class="profile-name" id="profileName">Rina Verma</div>
+        <div class="profile-sub" id="profileSub">Buyer account · Lucknow</div>
+      </div>
+      <div class="settings-list">
+        <div class="settings-row">
+          <span class="sr-left">
+            <svg viewBox="0 0 24 24"><path d="M12 21s7-6.6 7-11.5A7 7 0 0 0 5 9.5C5 14.4 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.3"/></svg>
+            Home cluster
+          </span>
+          <span id="profileCity" style="color:var(--text-soft); font-weight:600;">Lucknow</span>
+        </div>
+        <div class="settings-row">
+          <span class="sr-left">
+            <svg viewBox="0 0 24 24"><path d="M6 9V7a6 6 0 0 1 12 0v2"/><rect x="4" y="9" width="16" height="12" rx="2"/></svg>
+            Account mode
+          </span>
+          <span id="profileMode" style="color:var(--text-soft); font-weight:600;">Buyer</span>
+        </div>
+        <div class="settings-row" id="profileVerificationRow" style="display:none;">
+          <span class="sr-left">
+            <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+            Reseller verification
+          </span>
+          <button class="info-btn" id="profileVerificationBadge"></button>
+        </div>
+        <div class="settings-row">
+          <span class="sr-left">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
+            Appearance
+          </span>
+          <span id="profileTheme" style="color:var(--text-soft); font-weight:600;">Light</span>
+        </div>
+        <div class="settings-row">
+          <span class="sr-left">
+            <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 4v5h5"/></svg>
+            Replay welcome tour
+          </span>
+          <button class="info-btn" id="replayTourBtn">Restart</button>
+        </div>
+      </div>
+      <p style="text-align:center; font-size:.7rem; color:var(--text-soft); margin-top:22px;">
+        Vishwas MVP prototype · Phases 1–6 complete
+      </p>
+    </section>
+
+  </main>
+
+  <!-- ============================== BOTTOM NAV ============================== -->
+  <nav class="nav" aria-label="Primary">
+    <button class="nav-btn active" data-view="home">
+      <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+      Home
+    </button>
+    <button class="nav-btn" data-view="explore">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      Explore
+    </button>
+    <button class="nav-btn" data-view="sell">
+      <svg viewBox="0 0 24 24"><path d="M3 11l2-6h14l2 6"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8Z"/><path d="M9 11v2a3 3 0 0 0 6 0v-2"/></svg>
+      Sell &amp; Earn
+    </button>
+    <button class="nav-btn" data-view="orders" id="ordersNavBtn">
+      <svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>
+      Orders
+      <span class="nav-dot" aria-hidden="true"></span>
+    </button>
+    <button class="nav-btn" data-view="profile">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+      Profile
+    </button>
+  </nav>
+
+  <!-- ============================== ADMIN & OPS SHELL (Phase 5) ============================== -->
+  <div id="adminShell" style="display:none;">
+    <div class="admin-header">
+      <div>
+        <span class="eyebrow">Admin &amp; Ops</span>
+        <h2>Marketplace intelligence</h2>
+      </div>
+      <button class="icon-btn" id="exitAdminBtn" aria-label="Exit admin view">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="chip-row" id="adminTabs">
+      <button class="chip active" data-atab="overview">Overview</button>
+      <button class="chip" data-atab="sellers">Seller health</button>
+      <button class="chip" data-atab="returns">Return risk</button>
+      <button class="chip" data-atab="categories">Categories</button>
+      <button class="chip" data-atab="clusters">Clusters</button>
+      <button class="chip" data-atab="moderation">Moderation</button>
+    </div>
+    <div id="adminContent"></div>
+  </div>
+
+</div>
+
+<!-- ============================== PRODUCT DETAIL OVERLAY ============================== -->
+<!-- ============================== ONBOARDING (Phase 6) ============================== -->
+<div class="onboard-overlay" id="onboardOverlay">
+  <div class="onboard-card" role="dialog" aria-modal="true" aria-labelledby="onboardTitle">
+    <div class="onboard-dots" id="onboardDots">
+      <span class="ob-dot active"></span><span class="ob-dot"></span><span class="ob-dot"></span>
+    </div>
+    <div id="onboardBody"><!-- populated by JS --></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-handle" aria-hidden="true"></div>
+    <button class="drawer-close" id="drawerClose" aria-label="Close">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div id="drawerContent"><!-- populated by JS --></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ==========================================================================
+   DATA — mock structured data (modular; reused/extended in later phases)
+   ========================================================================== */
+const CITIES = [
+  { id:'luc', name:'Lucknow', state:'Uttar Pradesh', tag:'Tier-2 cluster · 4,120 resellers' },
+  { id:'pat', name:'Patna',   state:'Bihar',         tag:'Tier-2 cluster · 3,340 resellers' },
+  { id:'ind', name:'Indore',  state:'Madhya Pradesh',tag:'Tier-2 cluster · 2,910 resellers' },
+  { id:'jai', name:'Jaipur',  state:'Rajasthan',     tag:'Tier-2 cluster · 3,780 resellers' },
+  { id:'sur', name:'Surat',   state:'Gujarat',       tag:'Tier-2 cluster · 2,540 resellers' },
+  { id:'del', name:'Delhi',   state:'Delhi NCR',     tag:'Metro cluster · 8,960 resellers' },
+];
+
+const CATEGORIES = [
+  { id:'all',     name:'All',            icon:'🛍️' },
+  { id:'saree',   name:'Sarees',         icon:'🥻' },
+  { id:'kurti',   name:'Kurtis',         icon:'👗' },
+  { id:'home',    name:'Home Storage',   icon:'🧺' },
+  { id:'kitchen', name:'Kitchen Tools',  icon:'🍳' },
+  { id:'beauty',  name:'Beauty',         icon:'💄' },
+  { id:'kids',    name:'Kidswear',       icon:'🧸' },
+  { id:'budget',  name:'Budget Fashion', icon:'👕' },
+];
+
+// status: 'verified' | 'pending' | 'restricted' | 'new' — drives the verification badge shown to buyers.
+const SELLERS = {
+  s1: { id:'s1', name:'Ananya Textiles',        city:'sur', status:'verified',   trustScore:92, rating:4.7, returnRate:6  },
+  s2: { id:'s2', name:'Lucknow Chikankari Co.',  city:'luc', status:'verified',   trustScore:88, rating:4.5, returnRate:9  },
+  s3: { id:'s3', name:'Indore Home Basics',      city:'ind', status:'restricted', trustScore:58, rating:3.8, returnRate:24 },
+  s4: { id:'s4', name:'Patna Kids Corner',       city:'pat', status:'verified',   trustScore:85, rating:4.4, returnRate:10 },
+  s5: { id:'s5', name:'Jaipur Beauty Hub',       city:'jai', status:'verified',   trustScore:90, rating:4.6, returnRate:7  },
+  s6: { id:'s6', name:'Delhi Value Fashion',     city:'del', status:'restricted', trustScore:55, rating:3.6, returnRate:27 },
+  s7: { id:'s7', name:'Surat Silk House',        city:'sur', status:'verified',   trustScore:94, rating:4.8, returnRate:5  },
+  s8: { id:'s8', name:'Lucknow Kitchen Mart',    city:'luc', status:'pending',    trustScore:81, rating:4.3, returnRate:12 },
+  s9: { id:'s9', name:'Surat New Fashion Co.',   city:'sur', status:'new',       trustScore:65, rating:4.0, returnRate:14 },
+};
+
+// Verification-state reference copy, reused by the info modal wherever a badge is explained.
+const VERIFICATION_STATES = [
+  { id:'verified',   label:'Verified',              color:'var(--jade)',
+    desc:'Business KYC complete, quality-checked at onboarding, and continuously tracked for defect and return-rate thresholds.' },
+  { id:'pending',     label:'Verification Pending',  color:'var(--marigold)',
+    desc:'KYC submitted and under review. Orders are still protected by the standard Buyer Protection guarantee while review is in progress.' },
+  { id:'new',         label:'New Seller',            color:'var(--ink-soft)',
+    desc:'Recently onboarded with limited order history. Not yet enough data for a full trust score — shop with normal care.' },
+  { id:'restricted',  label:'Under Review',          color:'var(--clay)',
+    desc:'Return rate or dispute rate has crossed a safe threshold. Listings are limited in visibility until metrics improve.' },
+];
+
+// price, mrp in INR. margin = suggested reseller earning per unit.
+const PRODUCTS = [
+  { id:'p1', title:'Banarasi Silk Saree — Wedding Edition', category:'saree', city:'sur', sellerId:'s7', price:1299, mrp:2199, margin:220, swatch:'sw-1', emoji:'🥻' },
+  { id:'p2', title:'Chikankari Georgette Kurti Set', category:'kurti', city:'luc', sellerId:'s2', price:799, mrp:1399, margin:150, swatch:'sw-2', emoji:'👗' },
+  { id:'p3', title:'Modular Wardrobe Organiser (6-pc)', category:'home', city:'ind', sellerId:'s3', price:499, mrp:999, margin:90, swatch:'sw-4', emoji:'🧺' },
+  { id:'p4', title:'Non-Stick Kadai with Lid, 3L', category:'kitchen', city:'luc', sellerId:'s8', price:649, mrp:1099, margin:110, swatch:'sw-5', emoji:'🍳' },
+  { id:'p5', title:'Herbal Glow Face Serum Duo', category:'beauty', city:'jai', sellerId:'s5', price:399, mrp:699, margin:80, swatch:'sw-3', emoji:'💄' },
+  { id:'p6', title:'Cotton Dungaree Set for Toddlers', category:'kids', city:'pat', sellerId:'s4', price:349, mrp:599, margin:70, swatch:'sw-6', emoji:'🧸' },
+  { id:'p7', title:'Everyday Straight-Fit Kurti', category:'budget', city:'del', sellerId:'s6', price:249, mrp:499, margin:55, swatch:'sw-7', emoji:'👕' },
+  { id:'p8', title:'Rajasthani Bandhani Dupatta', category:'saree', city:'jai', sellerId:'s5', price:299, mrp:599, margin:65, swatch:'sw-1', emoji:'🥻' },
+  { id:'p9', title:'Anarkali Kurti with Dupatta', category:'kurti', city:'sur', sellerId:'s1', price:899, mrp:1599, margin:170, swatch:'sw-2', emoji:'👗' },
+  { id:'p10', title:'Stackable Kitchen Storage Jars (Set of 8)', category:'kitchen', city:'ind', sellerId:'s3', price:399, mrp:749, margin:75, swatch:'sw-5', emoji:'🍯' },
+  { id:'p11', title:'Insulated Steel Casserole, 1.5L', category:'kitchen', city:'del', sellerId:'s6', price:449, mrp:849, margin:85, swatch:'sw-4', emoji:'🍲' },
+  { id:'p12', title:'Kids Printed Nightwear Set', category:'kids', city:'luc', sellerId:'s8', price:299, mrp:549, margin:60, swatch:'sw-6', emoji:'🌙' },
+  { id:'p13', title:'Printed Co-ord Set', category:'budget', city:'sur', sellerId:'s9', price:379, mrp:699, margin:75, swatch:'sw-7', emoji:'🩱' },
+];
+
+const RESELLER_PROFILE = {
+  name:'Rina Verma',
+  level:'Silver Reseller',
+  verificationStatus:'verified',
+  trustScore:81,
+  earningsTotal:18420,
+  pendingPayout:3120,
+  ordersThisWeek:14,
+  returnsThisWeek:2,
+  ordersThisMonth:58,
+  cancellationRate:4,
+  returnRate:9,
+  prepaidMix:32,
+  weeklyEarnings:[1200,1800,900,2400,1600,2100,1750],
+  weekDayLabels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+  trustFactors:[
+    { label:'On-time dispatch',    value:94, weight:25 },
+    { label:'Low return rate',     value:82, weight:30 },
+    { label:'Dispute-free orders', value:96, weight:25 },
+    { label:'Order completion',    value:89, weight:20 },
+  ],
+};
+
+// Trust-score tier thresholds, shown in the "how is this calculated" explainer.
+const TRUST_TIERS_INFO = [
+  { range:'80 – 100', label:'Trusted',            color:'var(--jade)',     note:'Priority placement, fastest payout cycle, early access to trending SKUs.' },
+  { range:'60 – 79',  label:'Building trust',      color:'var(--marigold)', note:'Standard placement and payout cycle; keep return and dispute rates low to move up.' },
+  { range:'Below 60', label:'New / at risk',       color:'var(--clay)',     note:'Limited visibility until enough clean order history is built, or metrics recover.' },
+];
+
+// Recent reseller orders — powers the earnings-breakdown list in Phase 2, extended in Phase 3
+// with COD-risk flags and disputes that need the reseller's response.
+const RESELLER_ORDERS = [
+  { id:'o1', productId:'p2',  date:'2 Jul',  status:'Delivered',  prepaid:true,  codRisk:false, dispute:null },
+  { id:'o2', productId:'p4',  date:'2 Jul',  status:'In Transit', prepaid:false, codRisk:true,  dispute:null },
+  { id:'o3', productId:'p9',  date:'1 Jul',  status:'Delivered',  prepaid:true,  codRisk:false, dispute:null },
+  { id:'o4', productId:'p6',  date:'30 Jun', status:'Returned',   prepaid:false, codRisk:true,
+    dispute:{ reason:'Buyer reports a damaged item on arrival', status:'Awaiting your response', slaBy:'6 Jul', needsResponse:true } },
+  { id:'o5', productId:'p1',  date:'29 Jun', status:'Delivered',  prepaid:true,  codRisk:false, dispute:null },
+  { id:'o6', productId:'p12', date:'28 Jun', status:'Cancelled',  prepaid:false, codRisk:false, dispute:null },
+];
+
+// Canonical forward order-status stages used to render the transparent status stepper.
+const STATUS_STAGES = ['Placed', 'Confirmed', 'Shipped', 'Out for Delivery', 'Delivered'];
+
+// Buyer's own purchase history — powers "My Orders" (buyer mode) with a transparent status flow
+// and the returns/dispute center. stageIndex = how far along STATUS_STAGES the order has progressed.
+const BUYER_ORDERS = [
+  { id:'b1', productId:'p1', prepaid:true,  stageIndex:3,
+    history:{ Placed:'2 Jul', Confirmed:'2 Jul', Shipped:'3 Jul', 'Out for Delivery':'5 Jul', Delivered:null },
+    dispute:null },
+  { id:'b2', productId:'p5', prepaid:false, stageIndex:4,
+    history:{ Placed:'2 Jul', Confirmed:'2 Jul', Shipped:'3 Jul', 'Out for Delivery':'4 Jul', Delivered:'4 Jul' },
+    dispute:null, returnWindowOpen:true },
+  { id:'b3', productId:'p6', prepaid:false, stageIndex:4,
+    history:{ Placed:'29 Jun', Confirmed:'29 Jun', Shipped:'30 Jun', 'Out for Delivery':'1 Jul', Delivered:'1 Jul' },
+    dispute:{ reason:'Size mismatch', status:'Under Review', raisedOn:'2 Jul', slaBy:'7 Jul', resolution:null } },
+  { id:'b4', productId:'p8', prepaid:true,  stageIndex:2,
+    history:{ Placed:'4 Jul', Confirmed:'4 Jul', Shipped:'5 Jul', 'Out for Delivery':null, Delivered:null },
+    dispute:null },
+  { id:'b5', productId:'p11', prepaid:false, stageIndex:4,
+    history:{ Placed:'26 Jun', Confirmed:'26 Jun', Shipped:'27 Jun', 'Out for Delivery':'28 Jun', Delivered:'28 Jun' },
+    dispute:{ reason:'Wrong item received', status:'Resolved', raisedOn:'29 Jun', slaBy:'30 Jun',
+      resolution:'Refund of ₹449 processed to original payment method on 30 Jun.' } },
+  { id:'b6', productId:'p2', prepaid:false, stageIndex:0,
+    history:{ Placed:'5 Jul', Confirmed:null, Shipped:null, 'Out for Delivery':null, Delivered:null },
+    dispute:null },
+];
+
+const RETURN_REASONS = ['Size / fit issue', 'Quality not as expected', 'Wrong item received', 'Changed my mind'];
+
+/* ==========================================================================
+   DATA — Hyperlocal community layer (Phase 4)
+   ========================================================================== */
+
+// Neighbourhood-level clusters within each city — powers cluster-based filtering.
+const CLUSTERS = {
+  luc: ['Aliganj', 'Gomti Nagar', 'Hazratganj', 'Indira Nagar'],
+  pat: ['Kankarbagh', 'Boring Road', 'Rajendra Nagar', 'Patliputra'],
+  ind: ['Vijay Nagar', 'Palasia', 'Rajwada', 'Bhawarkuan'],
+  jai: ['Malviya Nagar', 'C-Scheme', 'Vaishali Nagar', 'Mansarovar'],
+  sur: ['Adajan', 'Vesu', 'Varachha', 'Citylight'],
+  del: ['Lajpat Nagar', 'Karol Bagh', 'Dwarka', 'Rohini'],
+};
+
+// Local activity feed — city + cluster tagged so switching the city selector changes the feed for real.
+const COMMUNITY_FEED = [
+  { id:'f1', cityId:'luc', cluster:'Aliganj',      type:'sale',      text:'Meena V. shared 3 sarees in Aliganj today',                                  time:'2h ago' },
+  { id:'f2', cityId:'luc', cluster:'Gomti Nagar',  type:'milestone', text:'12 buyers in Gomti Nagar bought the Chikankari Kurti Set this week',          time:'5h ago' },
+  { id:'f3', cityId:'luc', cluster:'Hazratganj',   type:'newpartner',text:'New kirana pickup point opened near Hazratganj Chowk',                        time:'1d ago' },
+  { id:'f4', cityId:'luc', cluster:'Indira Nagar', type:'review',    text:'"Fast delivery and exactly as shown" — 5★ review on Kids Nightwear Set',       time:'1d ago' },
+  { id:'f5', cityId:'pat', cluster:'Kankarbagh',   type:'sale',      text:'Pooja S. shared 5 kidswear listings in Kankarbagh today',                     time:'3h ago' },
+  { id:'f6', cityId:'pat', cluster:'Boring Road',  type:'milestone', text:'8 buyers in Boring Road joined this week\'s saree group-buy',                  time:'6h ago' },
+  { id:'f7', cityId:'ind', cluster:'Vijay Nagar',  type:'newpartner',text:'Indore Home Basics added a pickup point in Vijay Nagar',                       time:'4h ago' },
+  { id:'f8', cityId:'ind', cluster:'Palasia',      type:'sale',      text:'Rekha T. crossed 50 orders this month from Palasia',                          time:'8h ago' },
+  { id:'f9', cityId:'jai', cluster:'C-Scheme',     type:'review',    text:'"Beautiful bandhani work" — 5★ review on Rajasthani Bandhani Dupatta',         time:'10h ago' },
+  { id:'f10',cityId:'sur', cluster:'Vesu',         type:'milestone', text:'Surat Silk House shipped 200 orders from Vesu this month',                    time:'12h ago' },
+  { id:'f11',cityId:'del', cluster:'Lajpat Nagar', type:'sale',      text:'3 new resellers joined from Lajpat Nagar this week',                          time:'1d ago' },
+];
+
+// Time-boxed group buys — joining nudges the count and unlocks the discount at goal.
+const GROUP_BUYS = [
+  { id:'g1', productId:'p1',  cityId:'sur', goal:8,  joined:5,  discountPct:15, expiresIn:'2 days' },
+  { id:'g2', productId:'p2',  cityId:'luc', goal:10, joined:9,  discountPct:12, expiresIn:'18 hours' },
+  { id:'g3', productId:'p5',  cityId:'jai', goal:6,  joined:2,  discountPct:10, expiresIn:'3 days' },
+  { id:'g4', productId:'p6',  cityId:'pat', goal:12, joined:12, discountPct:18, expiresIn:'Unlocked' },
+];
+
+// Kirana / local-partner pickup & return points.
+const KIRANA_POINTS = [
+  { id:'k1', cityId:'luc', cluster:'Aliganj',       name:'Sharma General Store',     address:'12 Aliganj Market Rd',         hours:'9 AM – 9 PM',    distanceKm:0.8 },
+  { id:'k2', cityId:'luc', cluster:'Hazratganj',    name:'Hazratganj Kirana Point',  address:'Chowk Market, Hazratganj',     hours:'8 AM – 10 PM',   distanceKm:1.4 },
+  { id:'k3', cityId:'pat', cluster:'Kankarbagh',    name:'Patna Super Store',        address:'Kankarbagh Main Rd',           hours:'9 AM – 9 PM',    distanceKm:0.6 },
+  { id:'k4', cityId:'ind', cluster:'Vijay Nagar',   name:'Vijay Nagar Kirana Hub',   address:'AB Road, Vijay Nagar',         hours:'8 AM – 9:30 PM', distanceKm:1.1 },
+  { id:'k5', cityId:'jai', cluster:'Malviya Nagar', name:'Malviya Nagar Store',      address:'Sector 5, Malviya Nagar',      hours:'9 AM – 9 PM',    distanceKm:0.9 },
+  { id:'k6', cityId:'sur', cluster:'Adajan',        name:'Adajan Grocery & More',    address:'Adajan Gam Rd',                hours:'8 AM – 10 PM',   distanceKm:0.5 },
+  { id:'k7', cityId:'del', cluster:'Lajpat Nagar',  name:'Lajpat Nagar Kirana',      address:'Central Market, Lajpat Nagar', hours:'9 AM – 9:30 PM', distanceKm:1.2 },
+];
+
+// Live & upcoming selling events.
+const LIVE_EVENTS = [
+  { id:'e1', sellerId:'s7', title:'Wedding Saree Showcase',     status:'live',     viewers:184, startTime:'Live now',            taggedProductIds:['p1','p8'] },
+  { id:'e2', sellerId:'s5', title:'Beauty Haul — New Arrivals', status:'upcoming', viewers:0,   startTime:'Today, 7:00 PM',      taggedProductIds:['p5'] },
+  { id:'e3', sellerId:'s2', title:'Chikankari Collection Live', status:'upcoming', viewers:0,   startTime:'Tomorrow, 11:00 AM',  taggedProductIds:['p2'] },
+];
+
+const LIVE_CHAT_SEED = [
+  { name:'Kavita',    text:'Is this available in red?' },
+  { name:'Sunita R.', text:'Just ordered! 😍' },
+  { name:'Anjali',    text:'What\'s the fabric?' },
+];
+
+const FEED_ICONS = {
+  sale:       '<path d="M3 11l2-6h14l2 6"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8Z"/>',
+  milestone:  '<path d="M12 2l2.6 5.9 6.4.6-4.8 4.3 1.4 6.3L12 15.7l-5.6 3.4 1.4-6.3-4.8-4.3 6.4-.6L12 2Z"/>',
+  newpartner: '<path d="M12 21s7-6.6 7-11.5A7 7 0 0 0 5 9.5C5 14.4 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.3"/>',
+  review:     '<path d="M12 3l2.6 5.9 6.4.6-4.8 4.3 1.4 6.3-5.6-3.4-5.6 3.4 1.4-6.3-4.8-4.3 6.4-.6L12 3Z"/>',
+};
+
+/* ==========================================================================
+   DATA — Admin & Ops (Phase 5)
+   ========================================================================== */
+
+// City-level performance aggregates for the Clusters tab (genuinely new ops data,
+// not derivable from the buyer-facing product/seller records).
+const ADMIN_CLUSTER_STATS = {
+  luc: { activeResellers:4120, ordersThisWeek:3260, avgTrustScore:78, topCategory:'Kurtis' },
+  pat: { activeResellers:3340, ordersThisWeek:2410, avgTrustScore:74, topCategory:'Kidswear' },
+  ind: { activeResellers:2910, ordersThisWeek:1980, avgTrustScore:71, topCategory:'Home Storage' },
+  jai: { activeResellers:3780, ordersThisWeek:2870, avgTrustScore:80, topCategory:'Beauty' },
+  sur: { activeResellers:2540, ordersThisWeek:3010, avgTrustScore:85, topCategory:'Sarees' },
+  del: { activeResellers:8960, ordersThisWeek:6120, avgTrustScore:69, topCategory:'Budget Fashion' },
+};
+
+// Platform-wide headline numbers for the Overview tab.
+const PLATFORM_OVERVIEW = {
+  gmvThisWeek:4820000,
+  weeklyGMV:[520000, 610000, 480000, 700000, 690000, 830000, 990000],
+  weekDayLabels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+  ordersThisWeek:21650,
+  prepaidMix:34,
+};
+
+// Reviews reported for moderation review.
+const FLAGGED_REVIEWS = [
+  { id:'r1', productId:'p3', text:'This is fake, seller sent wrong item entirely and refused refund!', reason:'Reported by seller as false / abusive' },
+  { id:'r2', productId:'p6', text:'Item smells bad and looks used, avoid this seller.', reason:'Reported for suspected review manipulation' },
+];
+
+// Caption-generator building blocks — deterministic "AI-style" template mock (no external API).
+const CAPTION_HOOKS = [
+  'Sabse zyada bikne wala is hafte! 🔥',
+  'Limited stock — jaldi order karein! ⏳',
+  'Aapke customers isse pyaar karenge ❤️',
+  'Trending in your city right now 📈',
+];
+const CAPTION_CTAS = [
+  'WhatsApp par order karein, aaj hi delivery shuru!',
+  'Abhi share karein, stock khatam hone se pehle.',
+  'DM karein ya link par click karke order karein.',
+  'Apne group mein share karke pehla order paayein!',
+];
+
+/* ==========================================================================
+   STATE — in-memory only (no persistence between reloads by design)
+   ========================================================================== */
+const state = {
+  theme:'light',
+  mode:'buyer',        // 'buyer' | 'reseller'
+  cityId:'luc',
+  category:'all',
+  view:'home',
+  activeProduct:null,
+  exploreTab:'products', // 'products' | 'community'
+  cluster:'all',          // neighbourhood filter within the selected city
+  remindersSet:{},        // { [eventId]: true } — in-memory only
+  adminMode:false,
+  adminTab:'overview',
+  sellerSort:{ key:'returnRate', dir:'desc' },
+  onboarded:false,
+  onboardStep:1,
+  userName:'',
+};
+
+/* ==========================================================================
+   UTILS
+   ========================================================================== */
+function fmtINR(n){ return '₹' + n.toLocaleString('en-IN'); }
+function getCity(id){ return CITIES.find(c => c.id === id); }
+function getSeller(id){ return SELLERS[id]; }
+function discountPct(price, mrp){ return Math.round(((mrp - price) / mrp) * 100); }
+function initials(name){
+  return name.split(' ').map(w => w[0]).slice(0,2).join('').toUpperCase();
+}
+
+function trustTier(score){
+  if (score >= 80) return { color:'var(--jade)', label:'Trusted' };
+  if (score >= 60) return { color:'var(--marigold)', label:'Building trust' };
+  return { color:'var(--clay)', label:'New / at risk' };
+}
+
+// Icon paths per verification state, reused across product cards, the drawer, and the info modal.
+const BADGE_ICONS = {
+  verified:   '<path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/>',
+  pending:    '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  restricted: '<path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/>',
+  new:        '<path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3Z"/>',
+};
+function sellerBadgeMeta(status){
+  const info = VERIFICATION_STATES.find(v => v.id === status) || VERIFICATION_STATES.find(v => v.id === 'new');
+  return { ...info, cls:'badge-' + info.id, icon:BADGE_ICONS[info.id] };
+}
+
+// CSS custom properties can't be alpha-suffixed directly (e.g. "var(--jade)22" is invalid) —
+// this maps each token to a real hex value so badge/tier chips can show a tinted background.
+const TINT_HEX = { 'var(--jade)':'#1F7A5C', 'var(--marigold)':'#E08A2C', 'var(--clay)':'#C1442B', 'var(--ink-soft)':'#5B6B8C' };
+function tint(colorToken, alpha){
+  alpha = alpha || '20';
+  return (TINT_HEX[colorToken] || '#5B6B8C') + alpha;
+}
+function badgeHTML(status, tag, extraClass, clickable){
+  const meta = sellerBadgeMeta(status);
+  const cls = `${extraClass} ${meta.cls}${clickable ? ' clickable' : ''}`;
+  const attrs = clickable ? `data-verification="${status}" role="button" tabindex="0"` : '';
+  return `<${tag} class="${cls}" ${attrs}><svg viewBox="0 0 24 24">${meta.icon}</svg>${meta.label}</${tag}>`;
+}
+
+/** Returns an inline SVG ring representing a 0-100 trust score. */
+function trustRingSVG(score, size){
+  size = size || 46;
+  const r = (size/2) - 4;
+  const c = 2 * Math.PI * r;
+  const offset = c - (score/100) * c;
+  const tier = trustTier(score);
+  return `
+    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="4"/>
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${tier.color}" stroke-width="4"
+        stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${offset}"
+        transform="rotate(-90 ${size/2} ${size/2})"/>
+    </svg>`;
+}
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ==========================================================================
+   RENDER — Topbar (city + mode)
+   ========================================================================== */
+function renderCityMenu(){
+  const menu = document.getElementById('cityMenu');
+  menu.innerHTML = CITIES.map(c => `
+    <button class="city-option ${c.id === state.cityId ? 'active' : ''}" data-city="${c.id}" role="menuitem">
+      <span class="cname">${c.name}, ${c.state}</span>
+      <span class="ctag">${c.tag}</span>
+    </button>
+  `).join('');
+  menu.querySelectorAll('.city-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.cityId = btn.dataset.city;
+      state.cluster = 'all';
+      document.getElementById('cityMenu').classList.remove('open');
+      document.getElementById('cityBtn').setAttribute('aria-expanded','false');
+      renderAll();
+    });
+  });
+}
+
+function renderTopbar(){
+  const city = getCity(state.cityId);
+  document.getElementById('cityLabel').textContent = city.name;
+
+  const modeSwitch = document.getElementById('modeSwitch');
+  modeSwitch.dataset.mode = state.mode;
+  document.getElementById('modeBuyerBtn').classList.toggle('active', state.mode === 'buyer');
+  document.getElementById('modeBuyerBtn').setAttribute('aria-pressed', state.mode === 'buyer');
+  document.getElementById('modeResellerBtn').classList.toggle('active', state.mode === 'reseller');
+  document.getElementById('modeResellerBtn').setAttribute('aria-pressed', state.mode === 'reseller');
+}
+
+/* ==========================================================================
+   RENDER — Trust strip
+   ========================================================================== */
+function renderTrustStrip(){
+  const city = getCity(state.cityId);
+  const items = [
+    { icon:'shield', num:'12,480', label:'Verified sellers nationwide' },
+    { icon:'star',   num:'4.6 / 5', label:'Avg. rating on verified sellers' },
+    { icon:'clock',  num:'96%',    label:'Orders delivered on time' },
+    { icon:'pin',    num:city.name, label:'Your selected cluster' },
+  ];
+  const icons = {
+    shield:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/><path d="M9 12l2 2 4-4"/>',
+    star:'<path d="M12 3l2.6 5.9 6.4.6-4.8 4.3 1.4 6.3-5.6-3.4-5.6 3.4 1.4-6.3-4.8-4.3 6.4-.6L12 3Z"/>',
+    clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
+    pin:'<path d="M12 21s7-6.6 7-11.5A7 7 0 0 0 5 9.5C5 14.4 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.3"/>',
+  };
+  document.getElementById('trustStrip').innerHTML = items.map(i => `
+    <div class="trust-pill">
+      <span class="tp-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2">${icons[i.icon]}</svg></span>
+      <span>
+        <span class="tp-num">${i.num}</span><br/>
+        <span class="tp-label">${i.label}</span>
+      </span>
+    </div>
+  `).join('');
+}
+
+/* ==========================================================================
+   RENDER — Reseller earnings widget (Home, reseller mode only)
+   ========================================================================== */
+function renderResellerWidget(){
+  const slot = document.getElementById('resellerWidgetSlot');
+  if (state.mode !== 'reseller'){ slot.innerHTML = ''; return; }
+  const r = RESELLER_PROFILE;
+  slot.innerHTML = `
+    <div class="earn-card">
+      <div class="earn-top">
+        <div>
+          <span class="eyebrow">This week's snapshot</span>
+          <div class="earn-name">${r.name}</div>
+          <span class="earn-level">
+            <svg viewBox="0 0 24 24"><path d="M12 2l2.6 5.9 6.4.6-4.8 4.3 1.4 6.3L12 15.7l-5.6 3.4 1.4-6.3-4.8-4.3 6.4-.6L12 2Z"/></svg>
+            ${r.level}
+          </span>
+        </div>
+        ${trustRingSVG(r.trustScore, 50)}
+      </div>
+      <div class="earn-grid">
+        <div class="earn-stat"><div class="es-val">${fmtINR(r.earningsTotal)}</div><div class="es-label">Total earnings</div></div>
+        <div class="earn-stat"><div class="es-val">${fmtINR(r.pendingPayout)}</div><div class="es-label">Pending payout</div></div>
+        <div class="earn-stat"><div class="es-val">${r.ordersThisWeek}</div><div class="es-label">Orders this week</div></div>
+      </div>
+      <button class="earn-cta" id="earnCta">View full reseller dashboard →</button>
+    </div>
+  `;
+  document.getElementById('earnCta').addEventListener('click', () => setView('sell'));
+}
+
+/* ==========================================================================
+   RENDER — Category chips
+   ========================================================================== */
+function renderCategoryChips(targetId, onSelect){
+  const el = document.getElementById(targetId);
+  el.innerHTML = CATEGORIES.map(c => `
+    <button class="chip ${c.id === state.category ? 'active' : ''}" data-cat="${c.id}">
+      <span class="chip-emoji">${c.icon}</span>${c.name}
+    </button>
+  `).join('');
+  el.querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.category = btn.dataset.cat;
+      onSelect();
+    });
+  });
+}
+
+/* ==========================================================================
+   RENDER — Product grid (shared by Home + Explore)
+   ========================================================================== */
+function productCardHTML(p){
+  const seller = getSeller(p.sellerId);
+  const city = getCity(p.city);
+  const disc = discountPct(p.price, p.mrp);
+  const badge = badgeHTML(seller.status, 'span', 'pc-badge', false);
+  return `
+    <button class="product-card" data-id="${p.id}">
+      <div class="pc-swatch ${p.swatch}">
+        ${badge}
+        <span>${p.emoji}</span>
+        <span class="pc-city">${city.name}</span>
+      </div>
+      <div class="pc-body">
+        <div class="pc-title">${p.title}</div>
+        <div class="pc-seller">
+          <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          ${seller.name}
+        </div>
+        <div class="pc-price-row">
+          <span class="pc-price">${fmtINR(p.price)}</span>
+          <span class="pc-mrp">${fmtINR(p.mrp)}</span>
+          <span class="pc-disc">${disc}% off</span>
+        </div>
+        <div class="pc-rating">
+          <svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.9 6.4.6-4.8 4.3 1.4 6.3-5.6-3.4-5.6 3.4 1.4-6.3-4.8-4.3 6.4-.6L12 3Z"/></svg>
+          ${seller.rating} rating · ${seller.returnRate}% returns
+        </div>
+        ${state.mode === 'reseller' ? `<span class="pc-margin">Your margin: ${fmtINR(p.margin)}</span>` : ''}
+      </div>
+    </button>
+  `;
+}
+
+function filteredProducts(){
+  return state.category === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.category === state.category);
+}
+
+function renderProductGrid(targetId){
+  const list = filteredProducts();
+  // Local-city items surface first to reflect the hyperlocal cluster model.
+  const sorted = [...list].sort((a,b) => (a.city === state.cityId ? -1 : 0) - (b.city === state.cityId ? -1 : 0));
+  const el = document.getElementById(targetId);
+  el.innerHTML = sorted.length
+    ? sorted.map(productCardHTML).join('')
+    : `<div class="placeholder" style="grid-column:1/-1;"><p>No products in this category yet.</p></div>`;
+  el.querySelectorAll('.product-card').forEach(card => {
+    card.addEventListener('click', () => openProduct(card.dataset.id));
+  });
+}
+
+function renderHome(){
+  const city = getCity(state.cityId);
+  document.getElementById('productsHeading').textContent = `Trending in ${city.name}`;
+  renderCategoryChips('categoryChips', () => renderAll());
+  renderProductGrid('productGrid');
+
+  const hour = new Date().getHours();
+  const timeGreeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('homeGreeting').innerHTML = `
+    <div class="hg-hi">${timeGreeting}, ${getUserDisplayName().split(' ')[0]} 👋</div>
+    <div class="hg-sub">${state.mode === 'reseller' ? `Here's what's trending to sell in ${city.name} today.` : `Here's what's trending in ${city.name} today.`}</div>
+  `;
+}
+
+function renderExplore(){
+  document.getElementById('exploreHeading').textContent = state.exploreTab === 'community' ? `${getCity(state.cityId).name} community` : 'Search the catalog';
+  document.querySelectorAll('.explore-tab').forEach(t => t.classList.toggle('active', t.dataset.etab === state.exploreTab));
+  document.getElementById('exploreTabProducts').style.display = state.exploreTab === 'products' ? '' : 'none';
+  document.getElementById('exploreTabCommunity').style.display = state.exploreTab === 'community' ? '' : 'none';
+
+  if (state.exploreTab === 'products'){
+    renderCategoryChips('exploreChips', () => renderExplore());
+    renderProductGrid('exploreGrid');
+  } else {
+    renderCommunity();
+  }
+}
+
+document.getElementById('exploreTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.explore-tab');
+  if (!btn) return;
+  state.exploreTab = btn.dataset.etab;
+  renderExplore();
+});
+
+/* ==========================================================================
+   RENDER — Hyperlocal community layer (Phase 4)
+   ========================================================================== */
+function renderCommunity(){
+  const city = getCity(state.cityId);
+  const clusters = CLUSTERS[state.cityId] || [];
+  const slot = document.getElementById('communityContent');
+
+  const allLive = LIVE_EVENTS.filter(e => e.status === 'live');
+  const allUpcoming = LIVE_EVENTS.filter(e => e.status === 'upcoming');
+  const cityEvents = [...allLive, ...allUpcoming].filter(e => getSeller(e.sellerId).city === state.cityId);
+  const nearbyEvents = [...allLive, ...allUpcoming].filter(e => getSeller(e.sellerId).city !== state.cityId);
+
+  const groupBuys = GROUP_BUYS.filter(g => g.cityId === state.cityId);
+  const kiranaPoints = KIRANA_POINTS.filter(k => k.cityId === state.cityId && (state.cluster === 'all' || k.cluster === state.cluster));
+  const feed = COMMUNITY_FEED.filter(f => f.cityId === state.cityId && (state.cluster === 'all' || f.cluster === state.cluster));
+  const localSellers = Object.values(SELLERS).filter(s => s.city === state.cityId);
+
+  slot.innerHTML = `
+    <div class="cluster-note">Showing community activity for <strong>${city.name}</strong>. Narrow to a neighbourhood:</div>
+    <div class="chip-row" id="clusterChips"></div>
+
+    <div class="subsection-title" style="margin-top:8px;">Live &amp; upcoming</div>
+    ${cityEvents.length ? `
+      <div class="live-grid">${cityEvents.map(liveCardHTML).join('')}</div>
+    ` : nearbyEvents.length ? `
+      <div class="empty-state">
+        <span class="es-icon"><svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7Z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span>
+        <div class="es-title">Nothing live in ${city.name} right now</div>
+        <div class="es-body">Here's what's happening in nearby clusters instead:</div>
+      </div>
+      <div class="live-grid">${nearbyEvents.map(liveCardHTML).join('')}</div>
+    ` : `
+      <div class="empty-state">
+        <span class="es-icon"><svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7Z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span>
+        <div class="es-title">No live sessions scheduled</div>
+        <div class="es-body">Check back soon — sellers in your area schedule live sessions throughout the week.</div>
+      </div>
+    `}
+
+    <div class="subsection-title">Group buys near you</div>
+    ${groupBuys.length ? `
+      <div class="groupbuy-grid" id="groupBuyRow">${groupBuys.map(groupBuyCardHTML).join('')}</div>
+    ` : `
+      <div class="empty-state">
+        <span class="es-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.5"/><path d="M2 21v-2a5 5 0 0 1 5-5h1"/><circle cx="17" cy="9" r="3"/><path d="M13.5 21v-1.5A4.5 4.5 0 0 1 18 15h.5a4.5 4.5 0 0 1 4.5 4.5V21"/></svg></span>
+        <div class="es-title">No group buys running in ${city.name} yet</div>
+        <div class="es-body">Group buys unlock discounts once enough neighbours join — switch cities above to see active ones, or check back soon.</div>
+      </div>
+    `}
+
+    <div class="subsection-title">Local activity feed</div>
+    <div style="margin-bottom:6px;">
+      ${feed.length ? feed.map(feedItemHTML).join('') : `
+        <div class="empty-state">
+          <span class="es-icon"><svg viewBox="0 0 24 24">${FEED_ICONS.sale}</svg></span>
+          <div class="es-title">No recent activity here yet</div>
+          <div class="es-body">Try "All areas" or another neighbourhood — activity is posted as resellers and buyers transact.</div>
+        </div>
+      `}
+    </div>
+
+    <div class="subsection-title">Kirana pickup &amp; return points</div>
+    ${kiranaPoints.length ? `
+      <div class="kirana-grid">${kiranaPoints.map(kiranaCardHTML).join('')}</div>
+    ` : `
+      <div class="empty-state">
+        <span class="es-icon"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9h16v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9Z"/></svg></span>
+        <div class="es-title">No pickup points in this neighbourhood yet</div>
+        <div class="es-body">Try "All areas" to see every kirana partner in ${city.name}.</div>
+      </div>
+    `}
+
+    ${localSellers.length ? `
+      <div class="subsection-title">Sellers based in ${city.name}</div>
+      <div class="suggest-row" id="localSellerRow">
+        ${localSellers.map(localSellerCardHTML).join('')}
+      </div>
+    ` : ''}
+  `;
+
+  renderClusterChips(clusters);
+  wireCommunityEvents();
+}
+
+function renderClusterChips(clusters){
+  const el = document.getElementById('clusterChips');
+  const chips = ['all', ...clusters];
+  el.innerHTML = chips.map(c => `
+    <button class="chip ${state.cluster === c ? 'active' : ''}" data-cluster="${c}">${c === 'all' ? 'All areas' : c}</button>
+  `).join('');
+  el.querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.cluster = btn.dataset.cluster;
+      renderCommunity();
+    });
+  });
+}
+
+function feedItemHTML(f){
+  return `
+    <div class="feed-item">
+      <span class="feed-icon type-${f.type}"><svg viewBox="0 0 24 24">${FEED_ICONS[f.type]}</svg></span>
+      <div>
+        <div class="feed-text">${f.text}</div>
+        <div class="feed-meta">${f.cluster} · ${f.time}</div>
+      </div>
+    </div>
+  `;
+}
+
+function groupBuyCardHTML(g){
+  const p = PRODUCTS.find(x => x.id === g.productId);
+  const pct = Math.min(100, Math.round((g.joined / g.goal) * 100));
+  const unlocked = g.joined >= g.goal;
+  return `
+    <div class="groupbuy-card" data-gb-id="${g.id}">
+      <div class="gb-top">
+        <div class="gb-swatch ${p.swatch}">${p.emoji}</div>
+        <div>
+          <div class="gb-title">${p.title}</div>
+          <div class="gb-sub">Group buy in ${getCity(g.cityId).name}</div>
+        </div>
+        <span class="gb-discount">${g.discountPct}% off</span>
+      </div>
+      <div class="gb-progress-track"><div class="gb-progress-fill ${unlocked ? 'unlocked' : ''}" style="width:${pct}%;"></div></div>
+      <div class="gb-meta-row">
+        <span>${g.joined} / ${g.goal} joined</span>
+        <span>${unlocked ? 'Discount unlocked' : g.expiresIn + ' left'}</span>
+      </div>
+      <button class="gb-join-btn ${unlocked ? 'joined' : ''}" data-gb-join="${g.id}" ${unlocked ? 'disabled' : ''}>
+        ${unlocked ? '✓ Unlocked for everyone' : 'Join this group buy'}
+      </button>
+    </div>
+  `;
+}
+
+function kiranaCardHTML(k){
+  return `
+    <div class="kirana-card">
+      <span class="kirana-icon"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9h16v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9Z"/><path d="M9 21v-5h6v5"/></svg></span>
+      <div style="flex:1; min-width:0;">
+        <div class="kirana-name">${k.name}</div>
+        <div class="kirana-addr">${k.address}</div>
+        <div class="kirana-meta"><span>${k.cluster}</span><span>${k.hours}</span></div>
+      </div>
+      <div class="kirana-dist">${k.distanceKm} km</div>
+    </div>
+  `;
+}
+
+function localSellerCardHTML(s){
+  return `
+    <div class="seller-card" data-seller-id="${s.id}">
+      <div class="seller-avatar-lg">${initials(s.name)}</div>
+      <div class="seller-card-name">${s.name}</div>
+      <div style="display:flex; justify-content:center;">${badgeHTML(s.status, 'span', 'ds-sub', false)}</div>
+      <div class="seller-card-rating">★ ${s.rating}</div>
+    </div>
+  `;
+}
+
+function liveCardHTML(e){
+  const seller = getSeller(e.sellerId);
+  return `
+    <div class="live-card" data-event-id="${e.id}">
+      <div class="live-card-media">
+        ${e.status === 'live'
+          ? `<span class="live-badge"><span class="dot"></span>LIVE</span><span class="live-viewers">${e.viewers} watching</span>`
+          : `<span class="upcoming-badge">Upcoming</span>`}
+        <span>🎥</span>
+      </div>
+      <div class="live-card-body">
+        <div class="live-card-title">${e.title}</div>
+        <div class="live-card-seller">${seller.name} · ${e.startTime}</div>
+        <div class="live-card-cta">${e.status === 'live' ? 'Tap to watch →' : (state.remindersSet[e.id] ? '✓ Reminder set' : 'Tap for details →')}</div>
+      </div>
+    </div>
+  `;
+}
+
+function wireCommunityEvents(){
+  document.querySelectorAll('[data-gb-join]').forEach(btn => {
+    btn.addEventListener('click', () => joinGroupBuy(btn.dataset.gbJoin));
+  });
+  document.querySelectorAll('[data-seller-id]').forEach(card => {
+    card.addEventListener('click', () => openSellerStorefront(card.dataset.sellerId));
+  });
+  document.querySelectorAll('[data-event-id]').forEach(card => {
+    card.addEventListener('click', () => openLiveEvent(card.dataset.eventId));
+  });
+}
+
+function joinGroupBuy(id){
+  const g = GROUP_BUYS.find(x => x.id === id);
+  if (!g || g.joined >= g.goal) return;
+  g.joined += 1;
+  const unlocked = g.joined >= g.goal;
+  toast(unlocked ? `Group buy unlocked — ${g.discountPct}% off for everyone! 🎉` : 'You joined the group buy ✓');
+  renderCommunity();
+}
+
+/* ---- Local seller storefront (mini modal listing their catalog) ---- */
+function openSellerStorefront(sellerId){
+  const seller = getSeller(sellerId);
+  const items = PRODUCTS.filter(p => p.sellerId === sellerId);
+  const tier = trustTier(seller.trustScore);
+  openInfoModal(seller.name, `
+    <div class="drawer-seller-row" style="margin-top:-4px;">
+      <div class="ds-left">
+        <div class="ds-avatar">${initials(seller.name)}</div>
+        <div>
+          ${badgeHTML(seller.status, 'span', 'ds-sub', false)}
+          <div class="dispute-meta">${getCity(seller.city).name} · ★ ${seller.rating}</div>
+        </div>
+      </div>
+      <div class="trust-ring-wrap">${trustRingSVG(seller.trustScore, 42)}<span class="tr-score" style="color:${tier.color}">${seller.trustScore}</span></div>
+    </div>
+    <div class="subsection-title" style="margin-top:16px;">Catalog (${items.length})</div>
+    <div class="product-grid">${items.map(productCardHTML).join('')}</div>
+  `);
+  document.querySelectorAll('#drawerContent .product-card').forEach(card => {
+    card.addEventListener('click', () => openProduct(card.dataset.id));
+  });
+}
+
+/* ---- Live-selling event modal: video mock, tagged products, live chat, reminders ---- */
+function openLiveEvent(eventId){
+  const e = LIVE_EVENTS.find(x => x.id === eventId);
+  const seller = getSeller(e.sellerId);
+  const tagged = e.taggedProductIds.map(id => PRODUCTS.find(p => p.id === id));
+  const isLive = e.status === 'live';
+  const reminderSet = !!state.remindersSet[e.id];
+
+  document.getElementById('drawerContent').innerHTML = `
+    <div class="live-modal-media">
+      ${isLive ? `<span class="live-badge"><span class="dot"></span>LIVE</span><span class="live-viewers">${e.viewers} watching</span>` : `<span class="upcoming-badge">${e.startTime}</span>`}
+      <span>🎥</span>
+      <div class="live-tag-chip">
+        ${tagged.map(p => `<button class="live-tag-product" data-tag-id="${p.id}">${p.emoji} ${fmtINR(p.price)}</button>`).join('')}
+      </div>
+    </div>
+    <span class="drawer-cat">${seller.name} · ${getCity(seller.city).name}</span>
+    <h3 class="drawer-title" id="drawerTitle">${e.title}</h3>
+
+    ${isLive ? `
+      <div class="live-chat" id="liveChat"></div>
+      <div class="live-chat-input-row">
+        <input class="live-chat-input" id="liveChatInput" placeholder="Say something…" maxlength="80">
+        <button class="live-chat-send" id="liveChatSend" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7Z"/></svg></button>
+      </div>
+    ` : `
+      <p class="drawer-desc">Set a reminder and we'll flag this event on your Explore tab when it's about to start.</p>
+      <button class="reminder-btn ${reminderSet ? 'set' : ''}" id="reminderBtn">${reminderSet ? '✓ Reminder set' : 'Set a reminder'}</button>
+    `}
+  `;
+
+  document.querySelectorAll('[data-tag-id]').forEach(btn => {
+    btn.addEventListener('click', () => { openProduct(btn.dataset.tagId); });
+  });
+
+  if (isLive){
+    const chat = document.getElementById('liveChat');
+    const messages = [...LIVE_CHAT_SEED];
+    const renderChat = () => {
+      chat.innerHTML = messages.map(m => `<div class="live-chat-msg"><span class="lcm-name">${m.name}:</span> ${m.text}</div>`).join('');
+      chat.scrollTop = chat.scrollHeight;
+    };
+    renderChat();
+    const sendMsg = () => {
+      const input = document.getElementById('liveChatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      messages.push({ name:'You', text });
+      renderChat();
+      input.value = '';
+    };
+    document.getElementById('liveChatSend').addEventListener('click', sendMsg);
+    document.getElementById('liveChatInput').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') sendMsg(); });
+  } else {
+    document.getElementById('reminderBtn').addEventListener('click', () => {
+      state.remindersSet[e.id] = !state.remindersSet[e.id];
+      toast(state.remindersSet[e.id] ? 'Reminder set ✓' : 'Reminder removed');
+      openLiveEvent(e.id);
+    });
+  }
+
+  openOverlay();
+}
+
+/* ==========================================================================
+   ADMIN & OPS (Phase 5)
+   ========================================================================== */
+
+function toggleAdminMode(forceOn){
+  state.adminMode = typeof forceOn === 'boolean' ? forceOn : !state.adminMode;
+  document.getElementById('app').classList.toggle('admin-mode', state.adminMode);
+  document.querySelector('main').style.display = state.adminMode ? 'none' : '';
+  document.querySelector('.nav').style.display = state.adminMode ? 'none' : '';
+  document.querySelector('.mode-switch').style.display = state.adminMode ? 'none' : '';
+  document.getElementById('adminShell').style.display = state.adminMode ? 'block' : 'none';
+  if (state.adminMode) renderAdmin();
+}
+
+document.getElementById('adminBtn').addEventListener('click', () => toggleAdminMode(true));
+document.getElementById('exitAdminBtn').addEventListener('click', () => toggleAdminMode(false));
+document.getElementById('adminTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.chip');
+  if (!btn) return;
+  state.adminTab = btn.dataset.atab;
+  document.querySelectorAll('#adminTabs .chip').forEach(c => c.classList.toggle('active', c === btn));
+  renderAdmin();
+});
+
+/* ---- Aggregation helpers (computed live from the shared data model) ---- */
+function computePlatformStats(){
+  const sellers = Object.values(SELLERS);
+  const avgTrustScore = Math.round(sellers.reduce((s, x) => s + x.trustScore, 0) / sellers.length);
+  const avgReturnRate = Math.round((sellers.reduce((s, x) => s + x.returnRate, 0) / sellers.length) * 10) / 10;
+  const openDisputes =
+    RESELLER_ORDERS.filter(o => o.dispute && o.dispute.needsResponse).length +
+    BUYER_ORDERS.filter(o => o.dispute && o.dispute.status === 'Under Review').length;
+  return {
+    activeSellers: sellers.length,
+    activeResellers: 12480, // consistent with the buyer-facing trust strip figure
+    avgTrustScore, avgReturnRate, openDisputes,
+  };
+}
+
+function computeCategoryInsights(){
+  return CATEGORIES.filter(c => c.id !== 'all').map(cat => {
+    const items = PRODUCTS.filter(p => p.category === cat.id);
+    if (!items.length) return { ...cat, count:0, avgPrice:0, avgReturnRate:0, topSeller:'—' };
+    const avgPrice = Math.round(items.reduce((s, p) => s + p.price, 0) / items.length);
+    const avgReturnRate = Math.round((items.reduce((s, p) => s + getSeller(p.sellerId).returnRate, 0) / items.length) * 10) / 10;
+    const bySeller = {};
+    items.forEach(p => { bySeller[p.sellerId] = (bySeller[p.sellerId] || 0) + 1; });
+    const topSellerId = Object.entries(bySeller).sort((a, b) => b[1] - a[1])[0][0];
+    return { ...cat, count:items.length, avgPrice, avgReturnRate, topSeller:getSeller(topSellerId).name };
+  });
+}
+
+function renderAdmin(){
+  const slot = document.getElementById('adminContent');
+  if (state.adminTab === 'overview')      renderAdminOverview(slot);
+  else if (state.adminTab === 'sellers')  renderAdminSellers(slot);
+  else if (state.adminTab === 'returns')  renderAdminReturns(slot);
+  else if (state.adminTab === 'categories') renderAdminCategories(slot);
+  else if (state.adminTab === 'clusters') renderAdminClusters(slot);
+  else if (state.adminTab === 'moderation') renderAdminModeration(slot);
+}
+
+/* ---- Overview ---- */
+function renderAdminOverview(slot){
+  const stats = computePlatformStats();
+  const ov = PLATFORM_OVERVIEW;
+  const maxGmv = Math.max(...ov.weeklyGMV);
+  slot.innerHTML = `
+    <div class="kpi-grid" style="margin-bottom:22px;">
+      <div class="kpi-card"><div class="kpi-label">GMV this week</div><div class="kpi-value-row"><span class="kpi-value">${fmtINR(ov.gmvThisWeek)}</span></div></div>
+      <div class="kpi-card"><div class="kpi-label">Orders this week</div><div class="kpi-value-row"><span class="kpi-value">${ov.ordersThisWeek.toLocaleString('en-IN')}</span></div></div>
+      <div class="kpi-card"><div class="kpi-label">Active sellers</div><div class="kpi-value-row"><span class="kpi-value">${stats.activeSellers}</span></div></div>
+      <div class="kpi-card"><div class="kpi-label">Active resellers</div><div class="kpi-value-row"><span class="kpi-value">${stats.activeResellers.toLocaleString('en-IN')}</span></div></div>
+      <div class="kpi-card"><div class="kpi-label">Avg. seller trust score</div><div class="kpi-value-row"><span class="kpi-value">${stats.avgTrustScore}</span></div></div>
+      <div class="kpi-card"><div class="kpi-label">Platform return rate</div><div class="kpi-value-row"><span class="kpi-value">${stats.avgReturnRate}%</span></div></div>
+      <div class="kpi-card"><div class="kpi-label">Open disputes</div><div class="kpi-value-row"><span class="kpi-value">${stats.openDisputes}</span></div></div>
+      <div class="kpi-card"><div class="kpi-label">Prepaid mix</div><div class="kpi-value-row"><span class="kpi-value">${ov.prepaidMix}%</span></div></div>
+    </div>
+    <div class="dash-header">
+      <div class="dash-top">
+        <div><span class="eyebrow">Platform GMV</span><div class="dash-name">Last 7 days</div></div>
+      </div>
+      <div class="week-chart">
+        ${ov.weeklyGMV.map((v, i) => `
+          <div class="week-bar-wrap">
+            <div class="week-bar" style="height:${Math.max(8, (v / maxGmv) * 100)}%;" title="${fmtINR(v)}"></div>
+            <div class="week-day">${ov.weekDayLabels[i]}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* ---- Seller health table ---- */
+function renderAdminSellers(slot){
+  const sellers = Object.values(SELLERS);
+  const key = state.sellerSort.key, dir = state.sellerSort.dir;
+  sellers.sort((a, b) => (dir === 'asc' ? a[key] - b[key] : b[key] - a[key]));
+
+  slot.innerHTML = `
+    <div class="admin-section-title">Seller health (${sellers.length})</div>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Seller</th><th>City</th><th>Status</th>
+            <th class="sortable" data-sort="trustScore">Trust score ${key === 'trustScore' ? (dir === 'asc' ? '↑' : '↓') : ''}</th>
+            <th class="sortable" data-sort="rating">Rating ${key === 'rating' ? (dir === 'asc' ? '↑' : '↓') : ''}</th>
+            <th class="sortable" data-sort="returnRate">Return rate ${key === 'returnRate' ? (dir === 'asc' ? '↑' : '↓') : ''}</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${sellers.map(s => {
+            const meta = sellerBadgeMeta(s.status);
+            return `
+              <tr>
+                <td>${s.name}</td>
+                <td>${getCity(s.city).name}</td>
+                <td><span class="table-badge" style="background:${tint(meta.color)}; color:${meta.color};">${meta.label}</span></td>
+                <td>${s.trustScore}</td>
+                <td>${s.rating}★</td>
+                <td class="${s.returnRate > 15 ? 'risk-high' : 'risk-ok'}">${s.returnRate}%</td>
+                <td><button class="table-action-btn" data-review-seller="${s.id}">Review</button></td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+  slot.querySelectorAll('[data-sort]').forEach(th => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      state.sellerSort.dir = (state.sellerSort.key === k && state.sellerSort.dir === 'desc') ? 'asc' : 'desc';
+      state.sellerSort.key = k;
+      renderAdminSellers(slot);
+    });
+  });
+  slot.querySelectorAll('[data-review-seller]').forEach(btn => {
+    btn.addEventListener('click', () => openAdminSellerReview(btn.dataset.reviewSeller));
+  });
+}
+
+function openAdminSellerReview(sellerId){
+  const s = getSeller(sellerId);
+  const meta = sellerBadgeMeta(s.status);
+  const tier = trustTier(s.trustScore);
+  openInfoModal(s.name, `
+    <div class="drawer-seller-row" style="margin-top:-4px;">
+      <div class="ds-left">
+        <div class="ds-avatar">${initials(s.name)}</div>
+        <div>
+          <span class="table-badge" style="background:${tint(meta.color)}; color:${meta.color};">${meta.label}</span>
+          <div class="dispute-meta">${getCity(s.city).name} · ★ ${s.rating} · ${s.returnRate}% returns</div>
+        </div>
+      </div>
+      <div class="trust-ring-wrap">${trustRingSVG(s.trustScore, 42)}<span class="tr-score" style="color:${tier.color}">${s.trustScore}</span></div>
+    </div>
+    <div class="admin-section-title">Moderation actions</div>
+    <div class="mod-actions" id="adminSellerActions"></div>
+  `);
+  renderModActionButtons(document.getElementById('adminSellerActions'), s, () => {
+    closeOverlay();
+    renderAdminSellers(document.getElementById('adminContent'));
+  });
+}
+
+/* ---- Return-risk monitoring ---- */
+function renderAdminReturns(slot){
+  const categories = computeCategoryInsights().sort((a, b) => b.avgReturnRate - a.avgReturnRate);
+  const riskySellers = Object.values(SELLERS).filter(s => s.returnRate > 15).sort((a, b) => b.returnRate - a.returnRate);
+  const codRiskOrders = RESELLER_ORDERS.filter(o => o.codRisk);
+
+  slot.innerHTML = `
+    <div class="admin-section-title">Return rate by category</div>
+    ${categories.map(c => {
+      const level = c.avgReturnRate > 18 ? 'danger' : c.avgReturnRate > 10 ? 'warn' : '';
+      return `
+        <div class="risk-bar-row">
+          <div class="risk-bar-top"><span class="rb-name">${c.icon} ${c.name}</span><span class="rb-val">${c.avgReturnRate}%</span></div>
+          <div class="risk-bar-track"><div class="risk-bar-fill ${level}" style="width:${Math.min(100, c.avgReturnRate * 3)}%;"></div></div>
+        </div>
+      `;
+    }).join('')}
+
+    <div class="admin-section-title">High-risk sellers (&gt;15% returns)</div>
+    ${riskySellers.length ? `
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Seller</th><th>City</th><th>Return rate</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            ${riskySellers.map(s => `
+              <tr>
+                <td>${s.name}</td><td>${getCity(s.city).name}</td>
+                <td class="risk-high">${s.returnRate}%</td>
+                <td><span class="table-badge" style="background:${tint(sellerBadgeMeta(s.status).color)}; color:${sellerBadgeMeta(s.status).color};">${sellerBadgeMeta(s.status).label}</span></td>
+                <td><button class="table-action-btn" data-review-seller="${s.id}">Review</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    ` : `<p class="admin-empty">No sellers currently above the 15% return-rate threshold.</p>`}
+
+    <div class="admin-section-title">COD orders flagged as risky</div>
+    ${codRiskOrders.length ? `
+      <div class="order-list">
+        ${codRiskOrders.map(o => resellerOrderRowHTML(o)).join('')}
+      </div>
+    ` : `<p class="admin-empty">No COD orders currently flagged.</p>`}
+  `;
+  slot.querySelectorAll('[data-review-seller]').forEach(btn => {
+    btn.addEventListener('click', () => openAdminSellerReview(btn.dataset.reviewSeller));
+  });
+}
+
+/* ---- Category insights ---- */
+function renderAdminCategories(slot){
+  const categories = computeCategoryInsights();
+  slot.innerHTML = `
+    <div class="admin-section-title">Category performance</div>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Category</th><th>Products</th><th>Avg. price</th><th>Avg. return rate</th><th>Top seller</th></tr></thead>
+        <tbody>
+          ${categories.map(c => `
+            <tr>
+              <td>${c.icon} ${c.name}</td>
+              <td>${c.count}</td>
+              <td>${c.count ? fmtINR(c.avgPrice) : '—'}</td>
+              <td class="${c.avgReturnRate > 15 ? 'risk-high' : 'risk-ok'}">${c.count ? c.avgReturnRate + '%' : '—'}</td>
+              <td>${c.topSeller}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* ---- Cluster performance ---- */
+function renderAdminClusters(slot){
+  slot.innerHTML = `
+    <div class="admin-section-title">Cluster performance</div>
+    <div class="cluster-perf-grid">
+      ${CITIES.map(c => {
+        const s = ADMIN_CLUSTER_STATS[c.id];
+        return `
+          <div class="cluster-perf-card">
+            <div class="cp-top"><span class="cp-city">${c.name}</span><span class="cp-state">${c.state}</span></div>
+            <div class="cp-stats">
+              <div><div class="cp-stat-val">${s.activeResellers.toLocaleString('en-IN')}</div><div class="cp-stat-label">Active resellers</div></div>
+              <div><div class="cp-stat-val">${s.ordersThisWeek.toLocaleString('en-IN')}</div><div class="cp-stat-label">Orders/week</div></div>
+              <div><div class="cp-stat-val">${s.avgTrustScore}</div><div class="cp-stat-label">Avg. trust</div></div>
+            </div>
+            <span class="cp-top-cat">Top category: ${s.topCategory}</span>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+/* ---- Moderation queue ---- */
+function renderModActionButtons(container, seller, onDone){
+  let html = '';
+  if (seller.status === 'pending'){
+    html = `
+      <button class="btn-sm btn-approve" data-mod-action="approve">Approve &amp; verify</button>
+      <button class="btn-sm btn-reject" data-mod-action="reject">Reject</button>
+    `;
+  } else if (seller.status === 'restricted'){
+    html = `
+      <button class="btn-sm btn-approve" data-mod-action="reinstate">Reinstate for review</button>
+      <button class="btn-sm btn-neutral" data-mod-action="dismiss">Keep restricted</button>
+    `;
+  } else {
+    html = `<p class="admin-empty" style="padding:0;">No moderation action needed — this seller is in good standing.</p>`;
+  }
+  container.innerHTML = html;
+  container.querySelectorAll('[data-mod-action]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const action = btn.dataset.modAction;
+      if (action === 'approve'){ seller.status = 'verified'; toast(`${seller.name} approved and verified ✓`); }
+      else if (action === 'reject'){ seller.status = 'restricted'; toast(`${seller.name} moved to Under Review`); }
+      else if (action === 'reinstate'){ seller.status = 'pending'; toast(`${seller.name} sent for re-review`); }
+      else if (action === 'dismiss'){ toast(`${seller.name} kept under review`); }
+      onDone();
+    });
+  });
+}
+
+function renderAdminModeration(slot){
+  const queue = Object.values(SELLERS).filter(s => s.status === 'pending' || s.status === 'restricted');
+  slot.innerHTML = `
+    <div class="admin-section-title">Seller verification queue (${queue.length})</div>
+    ${queue.length ? queue.map(s => `
+      <div class="mod-card" data-mod-seller="${s.id}">
+        <div class="mod-top">
+          <div class="mod-avatar">${initials(s.name)}</div>
+          <div>
+            <div class="mod-name">${s.name}</div>
+            <div class="mod-meta">${getCity(s.city).name} · Trust ${s.trustScore} · ${s.returnRate}% returns</div>
+          </div>
+        </div>
+        <div class="mod-actions" id="modActions-${s.id}"></div>
+      </div>
+    `).join('') : `<p class="admin-empty">No sellers waiting for review.</p>`}
+
+    <div class="admin-section-title">Flagged reviews (${FLAGGED_REVIEWS.length})</div>
+    ${FLAGGED_REVIEWS.length ? `<div id="flaggedReviewsList"></div>` : `<p class="admin-empty">No flagged reviews.</p>`}
+  `;
+  queue.forEach(s => {
+    renderModActionButtons(document.getElementById(`modActions-${s.id}`), s, () => renderAdminModeration(slot));
+  });
+  if (FLAGGED_REVIEWS.length) renderFlaggedReviews();
+}
+
+function renderFlaggedReviews(){
+  const el = document.getElementById('flaggedReviewsList');
+  if (!el) return;
+  el.innerHTML = FLAGGED_REVIEWS.map(r => {
+    const p = PRODUCTS.find(x => x.id === r.productId);
+    return `
+      <div class="flagged-review-card" data-review-id="${r.id}">
+        <div class="fr-product">${p.emoji} ${p.title}</div>
+        <div class="fr-text">"${r.text}"</div>
+        <div class="fr-reason">${r.reason}</div>
+        <div class="mod-actions">
+          <button class="btn-sm btn-neutral" data-review-action="keep">Keep review</button>
+          <button class="btn-sm btn-reject" data-review-action="remove">Remove review</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  el.querySelectorAll('[data-review-id]').forEach(card => {
+    const id = card.dataset.reviewId;
+    card.querySelector('[data-review-action="keep"]').addEventListener('click', () => {
+      FLAGGED_REVIEWS.splice(FLAGGED_REVIEWS.findIndex(r => r.id === id), 1);
+      toast('Review kept live — removed from queue');
+      renderAdminModeration(document.getElementById('adminContent'));
+    });
+    card.querySelector('[data-review-action="remove"]').addEventListener('click', () => {
+      FLAGGED_REVIEWS.splice(FLAGGED_REVIEWS.findIndex(r => r.id === id), 1);
+      toast('Review removed ✓');
+      renderAdminModeration(document.getElementById('adminContent'));
+    });
+  });
+}
+
+/* ==========================================================================
+   RENDER — Sell & Earn (Phase 2: full reseller dashboard)
+   ========================================================================== */
+function renderSellView(){
+  const slot = document.getElementById('sellContent');
+
+  // Buyer mode: show an upsell rather than a fake dashboard.
+  if (state.mode !== 'reseller'){
+    slot.innerHTML = `
+      <div class="upsell-card">
+        <div class="ph-icon">
+          <svg viewBox="0 0 24 24"><path d="M3 11l2-6h14l2 6"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8Z"/><path d="M9 11v2a3 3 0 0 0 6 0v-2"/></svg>
+        </div>
+        <h3>Start earning as a Vishwas reseller</h3>
+        <p>Switch to Reseller mode to see your earnings dashboard, AI caption generator, margin advisor, and trust score — and start sharing verified products with your community today.</p>
+        <button class="upsell-btn" id="upsellSwitchBtn">Switch to Reseller mode</button>
+      </div>
+    `;
+    document.getElementById('upsellSwitchBtn').addEventListener('click', () => {
+      state.mode = 'reseller';
+      renderAll();
+      toast('Reseller mode on — welcome to your dashboard');
+    });
+    return;
+  }
+
+  const r = RESELLER_PROFILE;
+  const maxEarn = Math.max(...r.weeklyEarnings);
+
+  slot.innerHTML = `
+    <div class="dash-header">
+      <div class="dash-top">
+        <div>
+          <span class="eyebrow">Reseller dashboard</span>
+          <div class="dash-name">${getUserDisplayName()}</div>
+          <span class="dash-level">
+            <svg viewBox="0 0 24 24"><path d="M12 2l2.6 5.9 6.4.6-4.8 4.3 1.4 6.3L12 15.7l-5.6 3.4 1.4-6.3-4.8-4.3 6.4-.6L12 2Z"/></svg>
+            ${r.level}
+          </span>
+          <button class="ds-sub clickable" data-verification="${r.verificationStatus}" style="margin-top:6px; color:${trustTier(r.trustScore).color === 'var(--jade)' ? '#7FE0B8' : '#fff'}; background:none; border:none; padding:0;">
+            <svg viewBox="0 0 24 24" style="stroke:currentColor;">${BADGE_ICONS[r.verificationStatus]}</svg>
+            ${sellerBadgeMeta(r.verificationStatus).label}
+          </button>
+        </div>
+        <div style="text-align:center;">
+          ${trustRingSVG(r.trustScore, 52)}
+          <div class="dash-ring-score">${r.trustScore}</div>
+        </div>
+      </div>
+      <div class="dash-stats">
+        <div class="dash-stat"><div class="ds-val">${fmtINR(r.earningsTotal)}</div><div class="ds-label">Total earnings</div></div>
+        <div class="dash-stat"><div class="ds-val">${fmtINR(r.pendingPayout)}</div><div class="ds-label">Pending payout</div></div>
+        <div class="dash-stat"><div class="ds-val">${r.ordersThisMonth}</div><div class="ds-label">Orders this month</div></div>
+      </div>
+      <div class="week-chart">
+        ${r.weeklyEarnings.map((v,i) => `
+          <div class="week-bar-wrap">
+            <div class="week-bar" style="height:${Math.max(8, (v/maxEarn)*100)}%;" title="${fmtINR(v)}"></div>
+            <div class="week-day">${r.weekDayLabels[i]}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="subsection-title">Performance this month</div>
+    <div class="kpi-grid" style="margin-bottom:22px;">
+      <div class="kpi-card">
+        <div class="kpi-label">Orders this week</div>
+        <div class="kpi-value-row"><span class="kpi-value">${r.ordersThisWeek}</span>
+          <span class="kpi-trend up"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>+18%</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Return rate</div>
+        <div class="kpi-value-row"><span class="kpi-value">${r.returnRate}%</span>
+          <span class="kpi-trend up"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>-2%</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Cancellation rate</div>
+        <div class="kpi-value-row"><span class="kpi-value">${r.cancellationRate}%</span>
+          <span class="kpi-trend up"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>-1%</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Prepaid mix</div>
+        <div class="kpi-value-row"><span class="kpi-value">${r.prepaidMix}%</span>
+          <span class="kpi-trend up"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>+5%</span></div>
+      </div>
+    </div>
+
+    <div class="subsection-title">Earnings breakdown — recent orders</div>
+    <div class="order-list" id="orderList" style="margin-bottom:22px;"></div>
+
+    <div class="subsection-title">Your trust score, explained</div>
+    <div class="trust-widget" style="margin-bottom:22px;" id="trustWidget"></div>
+
+    <div class="subsection-title">AI reseller tools</div>
+    <div class="ai-tools" style="margin-bottom:22px;">
+
+      <div class="ai-card" id="aiCaptionCard">
+        <div class="ai-card-head">
+          <span class="ai-card-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg>
+          </span>
+          <div>
+            <div class="ai-card-title">AI caption generator</div>
+            <div class="ai-card-sub">WhatsApp / Instagram-ready copy in Hinglish</div>
+          </div>
+        </div>
+        <label class="field-label" for="captionProductSelect">Choose a product</label>
+        <select class="field-select" id="captionProductSelect"></select>
+        <button class="btn-ai" id="captionGenerateBtn">
+          <svg viewBox="0 0 24 24"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3Z"/></svg>
+          Generate captions
+        </button>
+        <div class="caption-list" id="captionList"></div>
+      </div>
+
+      <div class="ai-card">
+        <div class="ai-card-head">
+          <span class="ai-card-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+          </span>
+          <div>
+            <div class="ai-card-title">Margin advisor</div>
+            <div class="ai-card-sub">Set your selling price, see your margin live</div>
+          </div>
+        </div>
+        <label class="field-label" for="marginProductSelect">Choose a product</label>
+        <select class="field-select" id="marginProductSelect"></select>
+        <div id="marginBody"></div>
+      </div>
+
+    </div>
+
+    <div class="subsection-title">Suggested products to sell in ${getCity(state.cityId).name}</div>
+    <div class="suggest-row" id="suggestRow"></div>
+  `;
+
+  renderOrderList();
+  renderTrustWidget();
+  populateProductSelect('captionProductSelect');
+  populateProductSelect('marginProductSelect');
+  document.getElementById('captionGenerateBtn').addEventListener('click', generateCaptions);
+  document.getElementById('marginProductSelect').addEventListener('change', renderMarginAdvisor);
+  document.querySelector('.dash-header [data-verification]')?.addEventListener('click', () => openVerificationModal(r.verificationStatus));
+  renderMarginAdvisor();
+  renderSuggestedProducts();
+}
+
+function renderOrderList(){
+  const list = document.getElementById('orderList');
+  if (!list) return;
+  const statusClass = { 'Delivered':'status-delivered', 'In Transit':'status-transit', 'Returned':'status-returned', 'Cancelled':'status-cancelled' };
+  list.innerHTML = RESELLER_ORDERS.map(o => {
+    const p = PRODUCTS.find(x => x.id === o.productId);
+    const earned = o.status === 'Delivered';
+    return `
+      <div class="order-row">
+        <div class="order-swatch ${p.swatch}">${p.emoji}</div>
+        <div class="order-info">
+          <div class="order-title">${p.title}</div>
+          <div class="order-meta">${o.date} · ${o.prepaid ? 'Prepaid' : 'COD'}</div>
+        </div>
+        <div class="order-right">
+          <div class="order-margin" style="${earned ? '' : 'color:var(--text-soft);'}">${earned ? '+' : ''}${fmtINR(p.margin)}</div>
+          <span class="order-status ${statusClass[o.status]}">${o.status}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTrustWidget(){
+  const el = document.getElementById('trustWidget');
+  if (!el) return;
+  const r = RESELLER_PROFILE;
+  const tier = trustTier(r.trustScore);
+  const weakest = [...r.trustFactors].sort((a,b) => a.value - b.value)[0];
+  el.innerHTML = `
+    <div class="trust-widget-top">
+      ${trustRingSVG(r.trustScore, 58)}
+      <div>
+        <div class="trust-widget-score">${r.trustScore} / 100</div>
+        <div class="trust-widget-tier" style="color:${tier.color}">${tier.label}</div>
+        <button class="info-btn" id="trustCalcInfoBtn" style="margin-top:4px;">How is this calculated?</button>
+      </div>
+    </div>
+    ${r.trustFactors.map(f => `
+      <div class="trust-factor">
+        <div class="tf-row"><span class="tf-name">${f.label}</span><span class="tf-pct">${f.value}%</span></div>
+        <div class="tf-track"><div class="tf-fill" style="width:${f.value}%; background:${trustTier(f.value).color};"></div></div>
+      </div>
+    `).join('')}
+    <div class="trust-tip">
+      <svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+      <span><strong>Tip:</strong> your lowest factor is "${weakest.label}" (${weakest.value}%). Resellers who improve this by 10 points typically see faster payouts and better search placement.</span>
+    </div>
+  `;
+  document.getElementById('trustCalcInfoBtn').addEventListener('click', openTrustScoreBreakdownModal);
+}
+
+function populateProductSelect(id){
+  const sel = document.getElementById(id);
+  if (!sel) return;
+  sel.innerHTML = PRODUCTS.map(p => `<option value="${p.id}">${p.emoji} ${p.title}</option>`).join('');
+}
+
+/** Deterministic pseudo-random picker so results feel varied but stay stable per product. */
+function pick(arr, seed){
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  return arr[h % arr.length];
+}
+
+function generateCaptions(){
+  const sel = document.getElementById('captionProductSelect');
+  const btn = document.getElementById('captionGenerateBtn');
+  const list = document.getElementById('captionList');
+  const p = PRODUCTS.find(x => x.id === sel.value);
+  if (!p) return;
+  const disc = discountPct(p.price, p.mrp);
+
+  btn.classList.add('loading');
+  btn.disabled = true;
+  list.innerHTML = '';
+
+  // Simulated generation delay so the workflow reads as an assistant "thinking", not instant templating.
+  setTimeout(() => {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+    const captions = [0,1,2].map(i => {
+      const hook = pick(CAPTION_HOOKS, p.id + i + 'h' + i);
+      const cta = pick(CAPTION_CTAS, p.id + i + 'c' + i);
+      return `${p.emoji} ${p.title}\n${hook}\nSirf ${fmtINR(p.price)} (${disc}% off, MRP ${fmtINR(p.mrp)})\n${cta}`;
+    });
+    list.innerHTML = captions.map((c, i) => `
+      <div class="caption-card">
+        <button class="cap-copy" data-caption-idx="${i}" aria-label="Copy caption">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        </button>
+        <div class="cap-text">${c}</div>
+      </div>
+    `).join('');
+    list.querySelectorAll('.cap-copy').forEach((btn2, i) => {
+      btn2.addEventListener('click', () => {
+        const text = captions[i];
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(() => toast('Caption copied ✓')).catch(() => toast('Caption ready — copy manually'));
+        } else {
+          toast('Caption ready — copy manually');
+        }
+      });
+    });
+  }, 550);
+}
+
+function renderMarginAdvisor(){
+  const sel = document.getElementById('marginProductSelect');
+  const body = document.getElementById('marginBody');
+  if (!sel || !body) return;
+  const p = PRODUCTS.find(x => x.id === sel.value);
+  const recommended = p.price + p.margin;
+
+  body.innerHTML = `
+    <div class="margin-slider-row">
+      <div class="margin-readout">
+        <span class="mr-price" id="mrPrice">${fmtINR(recommended)}</span>
+        <span class="mr-margin" id="mrMargin">Margin: ${fmtINR(p.margin)}</span>
+      </div>
+      <input type="range" class="margin-slider" id="marginSlider"
+        min="${p.price}" max="${p.mrp}" value="${recommended}" step="10">
+      <div class="margin-bounds"><span>${fmtINR(p.price)} (cost)</span><span>${fmtINR(p.mrp)} (MRP)</span></div>
+    </div>
+    <div class="margin-hint" id="marginHint">Recommended selling price for this cluster: <strong>${fmtINR(recommended)}</strong> — balances margin with return risk.</div>
+  `;
+
+  const slider = document.getElementById('marginSlider');
+  slider.addEventListener('input', () => {
+    const sellingPrice = Number(slider.value);
+    const margin = sellingPrice - p.price;
+    document.getElementById('mrPrice').textContent = fmtINR(sellingPrice);
+    document.getElementById('mrMargin').textContent = `Margin: ${fmtINR(margin)}`;
+    const hint = document.getElementById('marginHint');
+    const upperSafe = recommended + (p.mrp - recommended) * 0.4;
+    if (sellingPrice > upperSafe){
+      hint.className = 'margin-hint warn';
+      hint.innerHTML = `⚠ This is close to MRP — price-sensitive buyers in ${getCity(state.cityId).name} may be more likely to return or cancel.`;
+    } else {
+      hint.className = 'margin-hint';
+      hint.innerHTML = `Recommended selling price for this cluster: <strong>${fmtINR(recommended)}</strong> — balances margin with return risk.`;
+    }
+  });
+}
+
+function renderSuggestedProducts(){
+  const row = document.getElementById('suggestRow');
+  if (!row) return;
+  const suggestions = [...PRODUCTS].sort((a,b) => b.margin - a.margin).slice(0, 6);
+  row.innerHTML = suggestions.map(p => `
+    <div class="suggest-card">
+      <div class="suggest-swatch ${p.swatch}">${p.emoji}</div>
+      <div class="suggest-body">
+        <div class="suggest-title">${p.title}</div>
+        <div class="suggest-margin">Margin ${fmtINR(p.margin)}</div>
+        <button class="suggest-add" data-id="${p.id}">Add to My Store</button>
+      </div>
+    </div>
+  `).join('');
+  row.querySelectorAll('.suggest-add').forEach(btn => {
+    btn.addEventListener('click', () => toast('Added to your store ✓'));
+  });
+}
+
+/* ==========================================================================
+   RENDER — Orders (Phase 3: transparent status flow + returns/disputes center)
+   Mode-aware: Buyer mode shows "My Orders" + Buyer Protection; Reseller mode
+   shows "Customer Orders" + COD-risk nudges + disputes needing a response.
+   ========================================================================== */
+function renderOrdersView(){
+  const slot = document.getElementById('ordersContent');
+  if (!slot) return;
+  if (state.mode === 'reseller') renderResellerOrders(slot);
+  else renderBuyerOrders(slot);
+  updateNavDots();
+}
+
+/** Builds the shared visual status stepper from a {history, stageIndex} shaped order. */
+function buildStepperHTML(order){
+  const last = STATUS_STAGES.length - 1;
+  const rows = STATUS_STAGES.map((stage, i) => {
+    const done = i < order.stageIndex || (i === order.stageIndex && order.stageIndex === last);
+    const current = i === order.stageIndex && order.stageIndex !== last;
+    const cls = done ? 'done' : current ? 'current' : '';
+    const dateLabel = order.history[stage] || (current ? 'In progress' : 'Pending');
+    const dotSvg = done ? '<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>' : '';
+    return `
+      <div class="step ${cls}">
+        <div class="step-dot">${dotSvg}</div>
+        <div class="step-line"></div>
+        <div>
+          <div class="step-label">${stage}</div>
+          <div class="step-date">${dateLabel}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+  return `<div class="stepper">${rows}</div>`;
+}
+
+/* ---------------- Buyer mode: My Orders ---------------- */
+function renderBuyerOrders(slot){
+  const disputes = BUYER_ORDERS.filter(o => o.dispute);
+  slot.innerHTML = `
+    <div class="orders-header-card protection">
+      <div class="ohc-top">
+        <span class="ohc-icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        <span class="ohc-title">Buyer Protection guarantee</span>
+      </div>
+      <div class="ohc-body">Every order is covered by a full refund or free replacement if it doesn't match its listing.</div>
+      <div class="sla-chip-row">
+        <span class="sla-chip">Refund decision in 48h</span>
+        <span class="sla-chip">Resolved within 5 days</span>
+        <span class="sla-chip">7-day return window</span>
+      </div>
+      <button class="info-btn" id="protectionDetailsLink" style="margin-top:10px;">View full guarantee details</button>
+    </div>
+
+    ${disputes.length ? `
+      <div class="subsection-title">Returns &amp; disputes</div>
+      <div style="margin-bottom:6px;">
+        ${disputes.map(o => disputeRowHTML(o, PRODUCTS.find(p => p.id === o.productId), 'data-order-id')).join('')}
+      </div>
+    ` : ''}
+
+    <div class="subsection-title">My orders</div>
+    <div class="order-list">
+      ${BUYER_ORDERS.map(o => buyerOrderRowHTML(o)).join('')}
+    </div>
+  `;
+  document.getElementById('protectionDetailsLink').addEventListener('click', openBuyerProtectionModal);
+  slot.querySelectorAll('[data-order-id]').forEach(row => {
+    row.addEventListener('click', () => openOrderDetailBuyer(row.dataset.orderId));
+  });
+}
+
+function disputeRowHTML(o, p, attr){
+  const resolved = o.dispute.status === 'Resolved';
+  return `
+    <div class="dispute-row ${resolved ? 'resolved' : ''} clickable" ${attr}="${o.id}">
+      <div class="dispute-swatch ${p.swatch}">${p.emoji}</div>
+      <div class="dispute-info">
+        <div class="dispute-title">${p.title}</div>
+        <div class="dispute-meta">${o.dispute.reason} · ${o.dispute.status}</div>
+      </div>
+      <span class="dispute-sla ${resolved ? 'done' : ''}">${resolved ? 'Resolved' : 'By ' + o.dispute.slaBy}</span>
+    </div>
+  `;
+}
+
+function buyerOrderRowHTML(o){
+  const p = PRODUCTS.find(x => x.id === o.productId);
+  const stageLabel = STATUS_STAGES[o.stageIndex];
+  return `
+    <div class="order-row clickable" data-order-id="${o.id}">
+      <div class="order-swatch ${p.swatch}">${p.emoji}</div>
+      <div class="order-info">
+        <div class="order-title">${p.title}</div>
+        <div class="order-meta">${o.history.Placed} · ${o.prepaid ? 'Prepaid' : 'COD'}</div>
+        ${o.dispute ? `<span class="or-badge">${o.dispute.status}</span>` : ''}
+      </div>
+      <div class="order-right">
+        <span class="order-status ${stageLabel === 'Delivered' ? 'status-delivered' : 'status-transit'}">${stageLabel}</span>
+      </div>
+    </div>
+  `;
+}
+
+function openOrderDetailBuyer(orderId){
+  const o = BUYER_ORDERS.find(x => x.id === orderId);
+  const p = PRODUCTS.find(x => x.id === o.productId);
+  const delivered = o.stageIndex === STATUS_STAGES.length - 1;
+
+  let disputeSection = '';
+  if (o.dispute){
+    const resolved = o.dispute.status === 'Resolved';
+    disputeSection = `
+      <div class="dispute-detail-panel ${resolved ? 'resolved' : ''}">
+        <div class="dd-title"><span>${resolved ? 'Dispute resolved' : 'Dispute under review'}</span>${resolved ? '' : `<span>By ${o.dispute.slaBy}</span>`}</div>
+        <div>Reason: ${o.dispute.reason} · Raised ${o.dispute.raisedOn}</div>
+        <div style="margin-top:6px;">${resolved ? o.dispute.resolution : 'Our team is reviewing this and will share a decision by the date above.'}</div>
+      </div>
+    `;
+  }
+
+  let returnAction = '';
+  if (delivered && !o.dispute && o.returnWindowOpen){
+    returnAction = `
+      <div class="subsection-title" style="margin-top:18px;">Raise a return or report an issue</div>
+      <div class="reason-list" id="reasonList">
+        ${RETURN_REASONS.map(r => `
+          <label class="reason-option">
+            <input type="radio" name="returnReason" value="${r}">${r}
+          </label>
+        `).join('')}
+      </div>
+      <button class="btn-ai" id="submitReturnBtn">Submit return request</button>
+    `;
+  } else if (delivered && !o.dispute){
+    returnAction = `<p class="return-window-note">Return window has closed for this order.</p>`;
+  }
+
+  document.getElementById('drawerContent').innerHTML = `
+    <div class="drawer-swatch ${p.swatch}">${p.emoji}</div>
+    <span class="drawer-cat">Order ${o.id.toUpperCase()} · ${o.prepaid ? 'Prepaid' : 'Cash on Delivery'}</span>
+    <h3 class="drawer-title" id="drawerTitle">${p.title}</h3>
+    ${buildStepperHTML(o)}
+    ${disputeSection}
+    ${returnAction}
+  `;
+
+  document.querySelectorAll('.reason-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.reason-option').forEach(o2 => o2.classList.remove('selected'));
+      opt.classList.add('selected');
+      opt.querySelector('input').checked = true;
+    });
+  });
+  document.getElementById('submitReturnBtn')?.addEventListener('click', () => {
+    const checked = document.querySelector('input[name="returnReason"]:checked');
+    if (!checked){ toast('Select a reason to continue'); return; }
+    submitReturnRequest(o.id, checked.value);
+  });
+
+  openOverlay();
+}
+
+function submitReturnRequest(orderId, reason){
+  const o = BUYER_ORDERS.find(x => x.id === orderId);
+  o.dispute = { reason, status:'Under Review', raisedOn:'5 Jul', slaBy:'7 Jul', resolution:null };
+  closeOverlay();
+  toast('Return request submitted — decision by 7 Jul');
+  renderOrdersView();
+}
+
+/* ---------------- Reseller mode: Customer Orders ---------------- */
+function renderResellerOrders(slot){
+  const activeRisky = RESELLER_ORDERS.filter(o => o.codRisk && !['Delivered','Cancelled'].includes(o.status));
+  const disputesNeeding = RESELLER_ORDERS.filter(o => o.dispute && o.dispute.needsResponse);
+
+  slot.innerHTML = `
+    ${activeRisky.length ? `
+      <div class="nudge-banner">
+        <svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+        <div>
+          <div class="nb-title">COD risk nudge</div>
+          <div class="nb-body">${activeRisky.length} pending order${activeRisky.length > 1 ? 's are' : ' is'} Cash on Delivery in a return-prone category. Nudge these buyers toward prepaid to protect your payout and lower cancellation risk.</div>
+        </div>
+      </div>
+    ` : ''}
+
+    ${disputesNeeding.length ? `
+      <div class="subsection-title">Disputes needing your response</div>
+      <div style="margin-bottom:6px;">
+        ${disputesNeeding.map(o => disputeRowHTML(o, PRODUCTS.find(p => p.id === o.productId), 'data-reseller-order-id')).join('')}
+      </div>
+    ` : ''}
+
+    <div class="subsection-title">Customer orders</div>
+    <div class="order-list">
+      ${RESELLER_ORDERS.map(o => resellerOrderRowHTML(o)).join('')}
+    </div>
+  `;
+  slot.querySelectorAll('[data-reseller-order-id]').forEach(row => {
+    row.addEventListener('click', () => openOrderDetailReseller(row.dataset.resellerOrderId));
+  });
+}
+
+function resellerOrderRowHTML(o){
+  const p = PRODUCTS.find(x => x.id === o.productId);
+  const statusClass = { 'Delivered':'status-delivered', 'In Transit':'status-transit', 'Returned':'status-returned', 'Cancelled':'status-cancelled' };
+  return `
+    <div class="order-row clickable" data-reseller-order-id="${o.id}">
+      <div class="order-swatch ${p.swatch}">${p.emoji}</div>
+      <div class="order-info">
+        <div class="order-title">${p.title}</div>
+        <div class="order-meta">${o.date} · ${o.prepaid ? 'Prepaid' : 'COD'}${o.codRisk ? ' · ⚠ risk' : ''}</div>
+      </div>
+      <div class="order-right">
+        <div class="order-margin" style="${o.status === 'Delivered' ? '' : 'color:var(--text-soft);'}">${o.status === 'Delivered' ? '+' : ''}${fmtINR(p.margin)}</div>
+        <span class="order-status ${statusClass[o.status]}">${o.status}</span>
+      </div>
+    </div>
+  `;
+}
+
+function openOrderDetailReseller(orderId){
+  const o = RESELLER_ORDERS.find(x => x.id === orderId);
+  const p = PRODUCTS.find(x => x.id === o.productId);
+  // Reseller order rows only track a status label (not a full history) — map that onto the
+  // same stepper component the buyer view uses, for a consistent transparent status flow.
+  const stageMap = { 'In Transit':1, 'Delivered':4, 'Returned':4, 'Cancelled':0 };
+  const pseudo = {
+    stageIndex: stageMap[o.status] ?? 0,
+    history:{
+      Placed:o.date,
+      Confirmed:o.date,
+      Shipped: o.status !== 'Cancelled' ? o.date : null,
+      'Out for Delivery': ['Delivered','Returned'].includes(o.status) ? o.date : null,
+      Delivered: o.status === 'Delivered' ? o.date : null,
+    },
+  };
+
+  let disputeSection = '';
+  if (o.dispute){
+    disputeSection = `
+      <div class="dispute-detail-panel">
+        <div class="dd-title"><span>Dispute: ${o.dispute.status}</span><span>By ${o.dispute.slaBy}</span></div>
+        <div>${o.dispute.reason}</div>
+      </div>
+      ${o.dispute.needsResponse ? `<button class="btn-ai" id="submitEvidenceBtn">Submit evidence / response</button>` : ''}
+    `;
+  }
+
+  document.getElementById('drawerContent').innerHTML = `
+    <div class="drawer-swatch ${p.swatch}">${p.emoji}</div>
+    <span class="drawer-cat">Order ${o.id.toUpperCase()} · ${o.prepaid ? 'Prepaid' : 'Cash on Delivery'}${o.codRisk ? ' · COD risk flagged' : ''}</span>
+    <h3 class="drawer-title" id="drawerTitle">${p.title}</h3>
+    ${buildStepperHTML(pseudo)}
+    ${disputeSection}
+  `;
+  document.getElementById('submitEvidenceBtn')?.addEventListener('click', () => submitDisputeEvidence(o.id));
+  openOverlay();
+}
+
+function submitDisputeEvidence(orderId){
+  const o = RESELLER_ORDERS.find(x => x.id === orderId);
+  o.dispute.status = 'Evidence submitted — awaiting platform review';
+  o.dispute.needsResponse = false;
+  closeOverlay();
+  toast('Evidence submitted ✓');
+  renderOrdersView();
+}
+
+/** Lights up a small dot on the Orders tab when something needs the current user's attention. */
+function updateNavDots(){
+  const btn = document.getElementById('ordersNavBtn');
+  if (!btn) return;
+  const needsAttention = state.mode === 'reseller'
+    ? RESELLER_ORDERS.some(o => o.dispute && o.dispute.needsResponse)
+    : BUYER_ORDERS.some(o => o.dispute && o.dispute.status === 'Under Review');
+  btn.classList.toggle('has-badge', needsAttention);
+}
+
+/* ==========================================================================
+   RENDER — Profile
+   ========================================================================== */
+function renderProfile(){
+  const r = RESELLER_PROFILE;
+  const name = getUserDisplayName();
+  const city = getCity(state.cityId);
+  document.getElementById('profileAvatar').textContent = initials(name);
+  document.getElementById('profileName').textContent = name;
+  document.getElementById('profileSub').textContent = `${state.mode === 'reseller' ? 'Reseller' : 'Buyer'} account · ${city.name}`;
+  document.getElementById('profileCity').textContent = city.name;
+  document.getElementById('profileMode').textContent = state.mode === 'reseller' ? 'Reseller' : 'Buyer';
+  document.getElementById('profileTheme').textContent = state.theme === 'dark' ? 'Dark' : 'Light';
+
+  const vRow = document.getElementById('profileVerificationRow');
+  const vBadge = document.getElementById('profileVerificationBadge');
+  if (state.mode === 'reseller'){
+    vRow.style.display = 'flex';
+    const meta = sellerBadgeMeta(r.verificationStatus);
+    vBadge.textContent = meta.label;
+    vBadge.onclick = () => openVerificationModal(r.verificationStatus);
+  } else {
+    vRow.style.display = 'none';
+  }
+}
+
+/* ==========================================================================
+   PRODUCT DETAIL DRAWER
+   ========================================================================== */
+function openProduct(id){
+  const p = PRODUCTS.find(x => x.id === id);
+  if (!p) return;
+  state.activeProduct = id;
+  const seller = getSeller(p.sellerId);
+  const city = getCity(p.city);
+  const disc = discountPct(p.price, p.mrp);
+  const tier = trustTier(seller.trustScore);
+  const dispatchTime = seller.status === 'verified' ? '48h' : seller.status === 'restricted' ? '96h' : '72h';
+
+  document.getElementById('drawerContent').innerHTML = `
+    <div class="drawer-swatch ${p.swatch}">${p.emoji}</div>
+    <span class="drawer-cat">${CATEGORIES.find(c => c.id === p.category).name} · Ships from ${city.name}</span>
+    <h3 class="drawer-title" id="drawerTitle">${p.title}</h3>
+
+    <div class="drawer-seller-row">
+      <div class="ds-left">
+        <div class="ds-avatar">${initials(seller.name)}</div>
+        <div>
+          <div class="ds-name">${seller.name}</div>
+          ${badgeHTML(seller.status, 'button', 'ds-sub', true)}
+        </div>
+      </div>
+      <button class="trust-ring-wrap" id="sellerTrustBtn" style="background:none; border:none; cursor:pointer;">
+        ${trustRingSVG(seller.trustScore, 46)}
+        <span class="tr-score" style="color:${tier.color}">${seller.trustScore}</span>
+        <span class="tr-label">${tier.label}</span>
+      </button>
+    </div>
+
+    <div class="drawer-price-row">
+      <span class="drawer-price">${fmtINR(p.price)}</span>
+      <span class="drawer-mrp">${fmtINR(p.mrp)}</span>
+      <span class="drawer-disc">${disc}% off</span>
+    </div>
+    <div class="drawer-note">Inclusive of all taxes · Cash on delivery &amp; prepaid available ·
+      <button class="info-btn" id="protectionInfoBtn">Buyer Protection details</button>
+    </div>
+
+    <div class="trust-facts">
+      <div class="tf-item"><div class="tf-val">${seller.rating}★</div><div class="tf-label">Seller rating</div></div>
+      <div class="tf-item"><div class="tf-val">${seller.returnRate}%</div><div class="tf-label">Return rate</div></div>
+      <div class="tf-item"><div class="tf-val">${dispatchTime}</div><div class="tf-label">Dispatch time</div></div>
+    </div>
+
+    <p class="drawer-desc">
+      Sourced directly from ${city.name} and quality-checked at listing. Backed by Vishwas's
+      Buyer Protection guarantee — full refund or free replacement if the item doesn't match
+      the listing, no questions asked within the return window.
+    </p>
+
+    ${state.mode === 'reseller' ? `
+      <div class="margin-callout">
+        <span class="mc-label">Your estimated margin on this item</span>
+        <span class="mc-val">${fmtINR(p.margin)}</span>
+      </div>
+      <button class="btn btn-secondary" id="drawerCaptionBtn" style="width:100%; margin-bottom:10px;">
+        <svg viewBox="0 0 24 24"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg>
+        Generate AI caption for this product
+      </button>
+    ` : `
+      <span class="field-label">Payment method</span>
+      <div class="pay-select">
+        <button class="pay-option active" data-pay="prepaid" type="button">
+          <div class="po-label">Prepaid</div>
+          <div class="po-tag">Recommended</div>
+          <div class="po-note">Priority dispatch + full protection</div>
+        </button>
+        <button class="pay-option" data-pay="cod" type="button">
+          <div class="po-label">Cash on Delivery</div>
+          <div class="po-note">Available · standard dispatch</div>
+        </button>
+      </div>
+    `}
+
+    <div class="drawer-actions">
+      ${state.mode === 'reseller' ? `
+        <button class="btn btn-secondary" id="drawerSecondary">
+          <svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v14"/></svg>
+          Share
+        </button>
+        <button class="btn btn-primary" id="drawerPrimary">
+          <svg viewBox="0 0 24 24"><path d="M3 11l2-6h14l2 6"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8Z"/></svg>
+          Add to My Store
+        </button>
+      ` : `
+        <button class="btn btn-secondary" id="drawerSecondary">
+          <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M2 3h2l2.6 12.4a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L20 7H6"/></svg>
+          Add to Cart
+        </button>
+        <button class="btn btn-primary" id="drawerPrimary">Buy Now</button>
+      `}
+    </div>
+  `;
+
+  let selectedPayment = 'prepaid';
+  document.querySelectorAll('.pay-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.pay-option').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedPayment = btn.dataset.pay;
+    });
+  });
+
+  document.getElementById('drawerPrimary').addEventListener('click', () => {
+    if (state.mode === 'reseller'){ toast('Added to your store ✓'); return; }
+    toast(selectedPayment === 'cod' ? 'Order placed with Cash on Delivery ✓' : 'Order placed — prepaid & protected ✓');
+  });
+  document.getElementById('drawerSecondary').addEventListener('click', () => {
+    toast(state.mode === 'reseller' ? 'Share link copied ✓' : 'Added to cart ✓');
+  });
+  document.getElementById('protectionInfoBtn')?.addEventListener('click', openBuyerProtectionModal);
+  document.getElementById('sellerTrustBtn')?.addEventListener('click', () => openTrustTierModal(seller.trustScore));
+  document.querySelector('[data-verification]')?.addEventListener('click', () => openVerificationModal(seller.status));
+
+  const captionBtn = document.getElementById('drawerCaptionBtn');
+  if (captionBtn){
+    captionBtn.addEventListener('click', () => {
+      closeOverlay();
+      setView('sell');
+      // Pre-select this product in the caption tool once the dashboard has rendered.
+      const sel = document.getElementById('captionProductSelect');
+      if (sel){ sel.value = p.id; generateCaptions(); }
+      document.getElementById('aiCaptionCard')?.scrollIntoView({ behavior:'smooth', block:'start' });
+    });
+  }
+
+  openOverlay();
+}
+
+/* ---- Generic overlay open/close, reused by product drawer, order detail, and info modals ---- */
+function openOverlay(){
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('drawerClose').focus();
+  document.body.style.overflow = 'hidden';
+}
+function closeOverlay(){
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  state.activeProduct = null;
+}
+
+/* ---- Info modals: verification states, trust-score meaning, buyer protection ---- */
+function openInfoModal(title, bodyHtml){
+  document.getElementById('drawerContent').innerHTML = `
+    <h3 class="drawer-title" id="drawerTitle" style="margin-top:6px;">${title}</h3>
+    ${bodyHtml}
+  `;
+  openOverlay();
+}
+
+function openVerificationModal(activeStatus){
+  const rows = VERIFICATION_STATES.map(v => `
+    <div class="vstate-row">
+      <span class="vstate-dot" style="background:${v.color}"></span>
+      <div>
+        <div class="vstate-label">${v.label}${activeStatus === v.id ? ' · <span style="color:var(--marigold-d);">this listing</span>' : ''}</div>
+        <div class="vstate-desc">${v.desc}</div>
+      </div>
+    </div>
+  `).join('');
+  openInfoModal('Verification statuses, explained', `<div class="info-modal-body">${rows}</div>`);
+}
+
+function openTrustTierModal(score){
+  const tier = trustTier(score);
+  const rows = TRUST_TIERS_INFO.map(t => `
+    <div class="tier-row">
+      <span class="tier-chip" style="background:${tint(t.color)}; color:${t.color};">${t.range}</span>
+      <div><div class="vstate-label">${t.label}</div><div class="vstate-desc">${t.note}</div></div>
+    </div>
+  `).join('');
+  openInfoModal('What this trust score means', `
+    <p class="info-modal-body" style="margin-top:0;">This seller's current score is <strong>${score}/100</strong> (${tier.label}). Trust scores are calculated from on-time dispatch, return rate, dispute-free orders, and order completion, and update continuously as orders complete.</p>
+    <div>${rows}</div>
+  `);
+}
+
+function openTrustScoreBreakdownModal(){
+  const weightRows = RESELLER_PROFILE.trustFactors.map(f => `
+    <div class="weight-row"><span>${f.label}</span><span class="weight-pct">${f.weight}% weight</span></div>
+  `).join('');
+  const tierRows = TRUST_TIERS_INFO.map(t => `
+    <div class="tier-row">
+      <span class="tier-chip" style="background:${tint(t.color)}; color:${t.color};">${t.range}</span>
+      <div><div class="vstate-label">${t.label}</div><div class="vstate-desc">${t.note}</div></div>
+    </div>
+  `).join('');
+  openInfoModal('How your trust score is calculated', `
+    <p class="info-modal-body" style="margin-top:0;">Your overall score blends four weighted factors:</p>
+    <div style="margin-bottom:16px;">${weightRows}</div>
+    <p class="info-modal-body" style="margin-top:0;">Score tiers:</p>
+    <div>${tierRows}</div>
+  `);
+}
+
+function openBuyerProtectionModal(){
+  openInfoModal('Buyer Protection guarantee', `
+    <ul style="padding-left:18px; margin:0 0 14px; font-size:.85rem; color:var(--text-soft); line-height:1.7;">
+      <li>Full refund or free replacement if an item doesn't match its listing.</li>
+      <li>7-day return window from delivery on eligible categories.</li>
+      <li>Refund decisions communicated within 48 hours of review.</li>
+      <li>Full resolution — refund processed or replacement dispatched — within 5 days.</li>
+    </ul>
+    <p class="info-modal-body" style="margin-top:0;">Raise a return or dispute any time from <strong>Orders</strong> on a delivered item, within its return window.</p>
+  `);
+}
+
+/* ==========================================================================
+   VIEW SWITCHING (Home / Explore / Sell / Orders / Profile)
+   ========================================================================== */
+function setView(view){
+  state.view = view;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  window.scrollTo({ top:0, behavior:'instant' in window ? 'instant' : 'auto' });
+  if (view === 'explore') renderExplore();
+  if (view === 'profile') renderProfile();
+  if (view === 'sell') renderSellView();
+  if (view === 'orders') renderOrdersView();
+}
+
+/* ==========================================================================
+   THEME
+   ========================================================================== */
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme', state.theme);
+  const icon = document.getElementById('themeIcon');
+  icon.innerHTML = state.theme === 'dark'
+    ? '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/>'
+    : '<path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4.5"/>';
+}
+
+/* ==========================================================================
+   GLOBAL RENDER
+   ========================================================================== */
+function renderAll(){
+  renderTopbar();
+  renderCityMenu();
+  renderTrustStrip();
+  renderResellerWidget();
+  renderHome();
+  updateNavDots();
+  if (state.view === 'explore') renderExplore();
+  if (state.view === 'profile') renderProfile();
+  if (state.view === 'sell') renderSellView();
+  if (state.view === 'orders') renderOrdersView();
+}
+
+/* ==========================================================================
+   EVENT WIRING
+   ========================================================================== */
+document.getElementById('cityBtn').addEventListener('click', (e) => {
+  const menu = document.getElementById('cityMenu');
+  const open = menu.classList.toggle('open');
+  e.currentTarget.setAttribute('aria-expanded', open);
+});
+document.addEventListener('click', (e) => {
+  const wrap = document.querySelector('.city-wrap');
+  if (!wrap.contains(e.target)) {
+    document.getElementById('cityMenu').classList.remove('open');
+    document.getElementById('cityBtn').setAttribute('aria-expanded','false');
+  }
+});
+
+document.getElementById('themeBtn').addEventListener('click', () => {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  if (state.view === 'profile') renderProfile();
+});
+
+document.getElementById('modeBuyerBtn').addEventListener('click', () => {
+  if (state.mode === 'buyer') return;
+  state.mode = 'buyer';
+  renderAll();
+});
+document.getElementById('modeResellerBtn').addEventListener('click', () => {
+  if (state.mode === 'reseller') return;
+  state.mode = 'reseller';
+  renderAll();
+  toast('Reseller mode on — margins now shown on products');
+});
+
+document.getElementById('seeAllBtn').addEventListener('click', () => setView('explore'));
+
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => setView(btn.dataset.view));
+});
+
+document.getElementById('drawerClose').addEventListener('click', closeOverlay);
+document.getElementById('overlay').addEventListener('click', (e) => {
+  if (e.target.id === 'overlay') closeOverlay();
+});
+document.addEventListener('keydown', (e) => {
+  const ov = document.getElementById('overlay');
+  if (e.key === 'Escape' && ov.classList.contains('open')) closeOverlay();
+  // Simple focus trap so Tab cycles within the open drawer/modal rather than escaping to the page behind it.
+  if (e.key === 'Tab' && ov.classList.contains('open')){
+    const focusables = ov.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+    if (!focusables.length) return;
+    const first = focusables[0], last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  }
+});
+
+/* ==========================================================================
+   ONBOARDING (Phase 6)
+   ========================================================================== */
+function getUserDisplayName(){
+  return state.userName || RESELLER_PROFILE.name;
+}
+
+function renderOnboardStep(){
+  const body = document.getElementById('onboardBody');
+  document.querySelectorAll('.ob-dot').forEach((d, i) => d.classList.toggle('active', i === state.onboardStep - 1));
+
+  if (state.onboardStep === 1){
+    body.innerHTML = `
+      <div class="ob-icon-row"><div class="ob-mark">V</div></div>
+      <div class="onboard-title">Welcome to Vishwas</div>
+      <div class="onboard-sub">Trust-first social commerce for Bharat — verified sellers, real earnings, and a community that has your back.</div>
+      <div class="ob-pillars">
+        <div class="ob-pillar">
+          <span class="ob-pillar-icon"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></span>
+          <div class="ob-pillar-text"><strong>Verified trust, visible everywhere</strong>Seller badges, buyer protection, and transparent return rates.</div>
+        </div>
+        <div class="ob-pillar">
+          <span class="ob-pillar-icon"><svg viewBox="0 0 24 24"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3Z"/></svg></span>
+          <div class="ob-pillar-text"><strong>An AI coach for resellers</strong>Captions, pricing, and trust-score guidance built in.</div>
+        </div>
+        <div class="ob-pillar">
+          <span class="ob-pillar-icon"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.6 7-11.5A7 7 0 0 0 5 9.5C5 14.4 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.3"/></svg></span>
+          <div class="ob-pillar-text"><strong>Built for your neighbourhood</strong>Local group buys, kirana pickup points, and community feeds.</div>
+        </div>
+      </div>
+      <div class="onboard-actions"><button class="btn btn-primary" id="obNext1" style="width:100%;">Get started</button></div>
+      <button class="onboard-skip" id="obSkip1">Skip for now</button>
+    `;
+    document.getElementById('obNext1').addEventListener('click', () => { state.onboardStep = 2; renderOnboardStep(); });
+    document.getElementById('obSkip1').addEventListener('click', completeOnboarding);
+  }
+
+  else if (state.onboardStep === 2){
+    body.innerHTML = `
+      <div class="onboard-title">A couple of details</div>
+      <div class="onboard-sub">So we can personalise your home feed.</div>
+      <div class="ob-field">
+        <label class="field-label" for="obNameInput">What should we call you?</label>
+        <input class="ob-input" id="obNameInput" placeholder="e.g. Rina Verma" value="${state.userName}">
+      </div>
+      <div class="ob-field">
+        <label class="field-label">Your home cluster</label>
+        <div class="ob-city-grid" id="obCityGrid">
+          ${CITIES.map(c => `
+            <button class="ob-city-opt ${state.cityId === c.id ? 'active' : ''}" data-city="${c.id}">
+              <div class="oc-name">${c.name}</div><div class="oc-state">${c.state}</div>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+      <div class="onboard-actions">
+        <button class="btn btn-secondary" id="obBack2">Back</button>
+        <button class="btn btn-primary" id="obNext2">Continue</button>
+      </div>
+      <button class="onboard-skip" id="obSkip2">Skip for now</button>
+    `;
+    document.querySelectorAll('#obCityGrid .ob-city-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.cityId = btn.dataset.city;
+        state.cluster = 'all';
+        document.querySelectorAll('#obCityGrid .ob-city-opt').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+    document.getElementById('obBack2').addEventListener('click', () => { state.onboardStep = 1; renderOnboardStep(); });
+    document.getElementById('obNext2').addEventListener('click', () => {
+      const name = document.getElementById('obNameInput').value.trim();
+      state.userName = name || 'Rina Verma';
+      state.onboardStep = 3;
+      renderOnboardStep();
+    });
+    document.getElementById('obSkip2').addEventListener('click', completeOnboarding);
+  }
+
+  else if (state.onboardStep === 3){
+    body.innerHTML = `
+      <div class="onboard-title">How will you use Vishwas?</div>
+      <div class="onboard-sub">You can switch anytime from the toggle at the top.</div>
+      <div class="ob-mode-grid">
+        <button class="ob-mode-card ${state.mode === 'buyer' ? 'active' : ''}" data-mode-choice="buyer">
+          <div class="om-title"><svg viewBox="0 0 24 24"><path d="M6 9V7a6 6 0 0 1 12 0v2"/><rect x="4" y="9" width="16" height="12" rx="2"/></svg>I'm here to shop</div>
+          <div class="om-desc">Discover verified sellers, join local group buys, and shop with buyer protection.</div>
+        </button>
+        <button class="ob-mode-card ${state.mode === 'reseller' ? 'active' : ''}" data-mode-choice="reseller">
+          <div class="om-title"><svg viewBox="0 0 24 24"><path d="M3 11l2-6h14l2 6"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8Z"/><path d="M9 11v2a3 3 0 0 0 6 0v-2"/></svg>I'm here to earn</div>
+          <div class="om-desc">Get an AI coach, transparent margins, and a growth path as a verified reseller.</div>
+        </button>
+      </div>
+      <div class="onboard-actions">
+        <button class="btn btn-secondary" id="obBack3">Back</button>
+        <button class="btn btn-primary" id="obFinish">Start exploring</button>
+      </div>
+    `;
+    document.querySelectorAll('.ob-mode-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.modeChoice;
+        document.querySelectorAll('.ob-mode-card').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+    document.getElementById('obBack3').addEventListener('click', () => { state.onboardStep = 2; renderOnboardStep(); });
+    document.getElementById('obFinish').addEventListener('click', completeOnboarding);
+  }
+}
+
+function completeOnboarding(){
+  state.onboarded = true;
+  document.getElementById('onboardOverlay').classList.add('hidden');
+  renderAll();
+  toast(`Welcome, ${getUserDisplayName().split(' ')[0]}! Here's what's trending in ${getCity(state.cityId).name}.`);
+}
+
+document.getElementById('replayTourBtn').addEventListener('click', () => {
+  state.onboardStep = 1;
+  document.getElementById('onboardOverlay').classList.remove('hidden');
+  renderOnboardStep();
+});
+
+/* ==========================================================================
+   INIT
+   ========================================================================== */
+applyTheme();
+renderAll();
+renderOnboardStep();
+</script>
+</body>
+</html>
